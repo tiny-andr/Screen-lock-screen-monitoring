@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
@@ -15,7 +14,6 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -116,14 +114,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        val tint = themeColor(
-            if (prefs.filterEnabled) {
-                com.google.android.material.R.attr.colorPrimary
-            } else {
-                com.google.android.material.R.attr.colorOnSurfaceVariant
-            }
-        )
-        menu.findItem(R.id.action_filter)?.icon?.let { DrawableCompat.setTint(it, tint) }
+        val icon = if (prefs.filterEnabled) R.drawable.ic_filter_active else R.drawable.ic_filter
+        menu.findItem(R.id.action_filter)?.icon = ContextCompat.getDrawable(this, icon)
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -357,7 +349,7 @@ class MainActivity : AppCompatActivity() {
 
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.filter_title)
-            .setView(view)
+            .setView(view.root)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val choice = selectedChipMs(view.chipFilter) ?: prefs.filterMs
@@ -374,7 +366,7 @@ class MainActivity : AppCompatActivity() {
         view.cbHideShort.isChecked = prefs.hideShort
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.settings_title)
-            .setView(view)
+            .setView(view.root)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 prefs.hideShort = view.cbHideShort.isChecked
@@ -415,15 +407,6 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.threshold_hours, (minutes / 60L).toInt())
         } else {
             getString(R.string.threshold_minutes, minutes.toInt())
-        }
-    }
-
-    private fun themeColor(attrRes: Int): Int {
-        val value = TypedValue()
-        return if (theme.resolveAttribute(attrRes, value, true)) {
-            if (value.resourceId != 0) ContextCompat.getColor(this, value.resourceId) else value.data
-        } else {
-            ContextCompat.getColor(this, android.R.color.darker_gray)
         }
     }
 
