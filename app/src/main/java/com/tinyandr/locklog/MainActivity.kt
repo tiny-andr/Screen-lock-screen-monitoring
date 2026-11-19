@@ -173,6 +173,7 @@ class MainActivity : AppCompatActivity() {
         binding.list.visibility = if (empty) View.GONE else View.VISIBLE
         binding.tvEmpty.visibility = if (empty) View.VISIBLE else View.GONE
         binding.tvEmptyHint.visibility = if (empty) View.VISIBLE else View.GONE
+        binding.tvFootnote.visibility = View.VISIBLE
         binding.tvFootnote.text =
             getString(if (log.inferred) R.string.footnote_inferred else R.string.footnote)
     }
@@ -184,7 +185,7 @@ class MainActivity : AppCompatActivity() {
         binding.list.visibility = View.GONE
         binding.tvEmpty.visibility = View.GONE
         binding.tvEmptyHint.visibility = View.GONE
-        binding.tvFootnote.text = getString(R.string.footnote)
+        binding.tvFootnote.visibility = View.GONE
     }
 
     private fun buildChips() {
