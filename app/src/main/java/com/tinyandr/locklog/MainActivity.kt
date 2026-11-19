@@ -7,12 +7,15 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -25,9 +28,13 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.tinyandr.locklog.data.DayLog
+import com.tinyandr.locklog.data.LockSession
 import com.tinyandr.locklog.data.RangeLog
 import com.tinyandr.locklog.data.UsageLockLog
 import com.tinyandr.locklog.databinding.ActivityMainBinding
+import com.tinyandr.locklog.databinding.DialogFilterBinding
+import com.tinyandr.locklog.databinding.DialogSettingsBinding
+import com.tinyandr.locklog.prefs.LockPrefs
 import com.tinyandr.locklog.ui.SessionAdapter
 import com.tinyandr.locklog.ui.TimelineAdapter
 import com.tinyandr.locklog.util.Times
@@ -38,13 +45,14 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private val prefs by lazy { LockPrefs(this) }
     private val worker = Executors.newSingleThreadExecutor()
     private val ui = Handler(Looper.getMainLooper())
     private val dayAdapter = SessionAdapter()
     private val timelineAdapter = TimelineAdapter()
 
     private var selectedDay = Times.startOfDay(System.currentTimeMillis())
-    private var mode = MODE_DAY
+    private var mode = MODE_TIMELINE
     private var chipsToday = 0L
     private var loadToken = 0
 
@@ -60,7 +68,7 @@ class MainActivity : AppCompatActivity() {
 
         savedInstanceState?.let {
             it.getLong(KEY_DAY, 0L).takeIf { day -> day > 0L }?.let { day -> selectedDay = day }
-            mode = it.getInt(KEY_MODE, MODE_DAY)
+            mode = it.getInt(KEY_MODE, MODE_TIMELINE)
         }
 
         binding.list.layoutManager = LinearLayoutManager(this)
@@ -107,7 +115,24 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val tint = themeColor(
+            if (prefs.filterEnabled) {
+                com.google.android.material.R.attr.colorPrimary
+            } else {
+                com.google.android.material.R.attr.colorOnSurfaceVariant
+            }
+        )
+        menu.findItem(R.id.action_filter)?.icon?.let { DrawableCompat.setTint(it, tint) }
+        return super.onPrepareOptionsMenu(menu)
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.action_filter -> {
+            showFilterDialog()
+            true
+        }
+
         R.id.action_refresh -> {
             refresh()
             true
@@ -115,6 +140,11 @@ class MainActivity : AppCompatActivity() {
 
         R.id.action_date -> {
             showDatePicker()
+            true
+        }
+
+        R.id.action_settings -> {
+            showSettingsDialog()
             true
         }
 
@@ -248,19 +278,44 @@ class MainActivity : AppCompatActivity() {
             Times.monthDay(from),
             Times.monthDay(today)
         )
-        binding.tvTimelineSummary.text = getString(
-            R.string.timeline_summary,
-            log.sessions.size,
-            Times.durationCompact(log.totalLockedMs(now)),
-            log.longSessions(now)
-        )
 
-        // Newest first.
+        val threshold = prefs.thresholdMs()
         val ordered = log.sessions.sortedByDescending { it.lockedAt }
-        timelineAdapter.submit(ordered, now)
-        val empty = ordered.isEmpty()
+        val shown = if (threshold > 0L) {
+            ordered.filter { (it.durationMs(now) ?: 0L) >= threshold }
+        } else {
+            ordered
+        }
+        val shownTotal = shown.sumOf { it.durationMs(now) ?: 0L }
+        val shownLong = shown.count { (it.durationMs(now) ?: 0L) >= RangeLog.LONG_LOCK_MS }
+
+        binding.tvTimelineSummary.text = if (threshold > 0L) {
+            getString(
+                R.string.timeline_summary_filtered,
+                shown.size,
+                ordered.size,
+                Times.durationCompact(threshold),
+                Times.durationCompact(shownTotal),
+                shownLong
+            )
+        } else {
+            getString(
+                R.string.timeline_summary,
+                ordered.size,
+                Times.durationCompact(shownTotal),
+                shownLong
+            )
+        }
+
+        timelineAdapter.submit(shown, now)
+        val empty = shown.isEmpty()
         binding.timelineList.isVisible = !empty
         binding.tvTimelineEmpty.isVisible = empty
+        binding.tvTimelineEmpty.text = if (threshold > 0L) {
+            getString(R.string.timeline_empty_filtered, Times.durationCompact(threshold))
+        } else {
+            getString(R.string.timeline_empty)
+        }
         binding.tvFootnote.isVisible = true
         binding.tvFootnote.text = buildString {
             append(getString(R.string.timeline_summary_legend))
@@ -280,6 +335,96 @@ class MainActivity : AppCompatActivity() {
         binding.tvTimelineEmpty.isVisible = false
         binding.tvFootnote.isVisible = false
         binding.swipe.isRefreshing = false
+    }
+
+    private fun showFilterDialog() {
+        val view = DialogFilterBinding.inflate(layoutInflater)
+        view.swFilter.isChecked = prefs.filterEnabled
+        buildFilterChips(view.chipFilter, prefs.filterMs)
+
+        fun refreshHint() {
+            val choice = selectedChipMs(view.chipFilter) ?: prefs.filterMs
+            val threshold = effectiveThreshold(view.swFilter.isChecked, choice)
+            view.tvFilterEffect.text = if (threshold <= 0L) {
+                getString(R.string.filter_hint_none)
+            } else {
+                getString(R.string.filter_hint_effective, Times.durationCompact(threshold))
+            }
+        }
+        view.swFilter.setOnCheckedChangeListener { _, _ -> refreshHint() }
+        view.chipFilter.setOnCheckedStateChangeListener { _, _ -> refreshHint() }
+        refreshHint()
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.filter_title)
+            .setView(view)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val choice = selectedChipMs(view.chipFilter) ?: prefs.filterMs
+                prefs.filterEnabled = view.swFilter.isChecked
+                prefs.filterMs = choice
+                invalidateOptionsMenu()
+                loadTimeline()
+            }
+            .show()
+    }
+
+    private fun showSettingsDialog() {
+        val view = DialogSettingsBinding.inflate(layoutInflater)
+        view.cbHideShort.isChecked = prefs.hideShort
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.settings_title)
+            .setView(view)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                prefs.hideShort = view.cbHideShort.isChecked
+                invalidateOptionsMenu()
+                loadTimeline()
+            }
+            .show()
+    }
+
+    private fun effectiveThreshold(filterEnabled: Boolean, choiceMs: Long): Long = maxOf(
+        if (prefs.hideShort) LockPrefs.HIDE_SHORT_MS else 0L,
+        if (filterEnabled) choiceMs else 0L
+    )
+
+    private fun buildFilterChips(group: com.google.android.material.chip.ChipGroup, selectedMs: Long) {
+        group.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        val fallback = if (selectedMs in LockPrefs.FILTER_CHOICES) selectedMs else LockPrefs.DEFAULT_FILTER_MS
+        for (ms in LockPrefs.FILTER_CHOICES) {
+            val chip = inflater.inflate(R.layout.chip_day, group, false) as Chip
+            chip.id = View.generateViewId()
+            chip.text = thresholdLabel(ms)
+            chip.tag = ms
+            group.addView(chip)
+            chip.isChecked = ms == fallback
+        }
+    }
+
+    private fun selectedChipMs(group: com.google.android.material.chip.ChipGroup): Long? {
+        val checked = group.checkedChipId
+        if (checked == View.NO_ID) return null
+        return group.findViewById<Chip>(checked)?.tag as? Long
+    }
+
+    private fun thresholdLabel(ms: Long): String {
+        val minutes = ms / 60_000L
+        return if (minutes >= 60L && minutes % 60L == 0L) {
+            getString(R.string.threshold_hours, (minutes / 60L).toInt())
+        } else {
+            getString(R.string.threshold_minutes, minutes.toInt())
+        }
+    }
+
+    private fun themeColor(attrRes: Int): Int {
+        val value = TypedValue()
+        return if (theme.resolveAttribute(attrRes, value, true)) {
+            if (value.resourceId != 0) ContextCompat.getColor(this, value.resourceId) else value.data
+        } else {
+            ContextCompat.getColor(this, android.R.color.darker_gray)
+        }
     }
 
     private fun buildChips() {

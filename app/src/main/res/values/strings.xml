@@ -32,7 +32,7 @@
     <string name="action_about">说明</string>
 
     <string name="about_title">关于</string>
-    <string name="about_body">本应用读取 Android 系统的使用情况日志（UsageStats），只取锁屏（KEYGUARD_SHOWN）与解锁（KEYGUARD_HIDDEN）事件，按天整理成「何时锁定、何时解锁」的列表。\n\n· 不申请联网权限，不写入任何文件\n· 不需要 Root，不需要无障碍服务\n· 日志由系统维护，一般只保留最近几天，更早的日期会显示为空\n\n「按天」按日期分组；「时间线」把最近 7 天连成一条流水，最新在最上面，超过 2 小时的锁屏用浅色底标出，可按时间推测作息。\n\n授权路径：设置 → 应用 → 特殊应用权限 → 使用情况访问权限 → 锁屏记录 → 允许。</string>
+    <string name="about_body">本应用读取 Android 系统的使用情况日志（UsageStats），只取锁屏（KEYGUARD_SHOWN）与解锁（KEYGUARD_HIDDEN）事件，按天整理成「何时锁定、何时解锁」的列表。\n\n· 不申请联网权限，不写入任何外部文件\n· 不需要 Root，不需要无障碍服务\n· 日志由系统维护，一般只保留最近几天，更早的日期会显示为空\n\n「时间线」是默认视图，把最近 7 天连成一条流水，最新在最上面，超过 2 小时的锁屏用浅色底标出。「按天」按日期分组看单日明细。\n\n默认隐藏小于 30 分钟的间隔，也可以从工具栏漏斗按 5 分钟 ~ 8 小时筛选；两者在设置里都能改。\n\n授权路径：设置 → 应用 → 特殊应用权限 → 使用情况访问权限 → 锁屏记录 → 允许。</string>
 
     <string name="toast_read_failed">读取系统日志失败</string>
 
@@ -46,4 +46,21 @@
     <string name="timeline_empty">最近 7 天没有锁屏记录</string>
     <string name="timeline_ongoing">进行中</string>
     <string name="tag_long">≥ 2 小时</string>
+
+    <string name="action_filter">筛选</string>
+    <string name="action_settings">设置</string>
+
+    <string name="filter_title">按间隔筛选</string>
+    <string name="filter_switch">只看长间隔</string>
+    <string name="filter_hint_effective">时间线只显示不短于 %1$s 的锁屏。设置里的「隐藏小于 30 分钟」也会参与，两者取较大值。</string>
+    <string name="filter_hint_none">当前显示全部记录。</string>
+    <string name="threshold_minutes">%1$d 分钟</string>
+    <string name="threshold_hours">%1$d 小时</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_hide_short">隐藏间隔小于 30 分钟的记录</string>
+    <string name="settings_hide_short_hint">作用于时间线视图，默认开启；关掉可看到所有零碎的锁屏。</string>
+
+    <string name="timeline_summary_filtered">显示 %1$d / %2$d 段 · 已忽略短于 %3$s 的间隔\n累计 %4$s · 长时段 %5$d 次</string>
+    <string name="timeline_empty_filtered">没有不短于 %1$s 的锁屏记录</string>
 </resources>
