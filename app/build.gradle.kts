@@ -19,8 +19,24 @@ android {
         viewBinding = true
     }
 
+    signingConfigs {
+        create("stable") {
+            // Committed debug-grade key so that every cloud build can be installed
+            // over the previous one (same signature). Not for publishing.
+            storeFile = file("keystore-debug.jks")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("stable")
+        }
+
         release {
+            signingConfig = signingConfigs.getByName("stable")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

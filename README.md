@@ -27,6 +27,11 @@
 gradle assembleDebug
 ```
 
+## 签名
+
+仓库里的 `app/keystore-debug.jks` 是调试级固定密钥（别名 `androiddebugkey`，口令 `android`），
+让每次云编译产物签名一致、可以直接覆盖安装。仅用于自用，不要拿去发布。
+
 ## 首次使用
 
 1. 打开应用，点「去授权」
