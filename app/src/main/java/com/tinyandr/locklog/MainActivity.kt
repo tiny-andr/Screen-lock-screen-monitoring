@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
@@ -24,9 +25,11 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.tinyandr.locklog.data.DayLog
+import com.tinyandr.locklog.data.RangeLog
 import com.tinyandr.locklog.data.UsageLockLog
 import com.tinyandr.locklog.databinding.ActivityMainBinding
 import com.tinyandr.locklog.ui.SessionAdapter
+import com.tinyandr.locklog.ui.TimelineAdapter
 import com.tinyandr.locklog.util.Times
 import java.util.Calendar
 import java.util.TimeZone
@@ -37,9 +40,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val worker = Executors.newSingleThreadExecutor()
     private val ui = Handler(Looper.getMainLooper())
-    private val adapter = SessionAdapter()
+    private val dayAdapter = SessionAdapter()
+    private val timelineAdapter = TimelineAdapter()
 
     private var selectedDay = Times.startOfDay(System.currentTimeMillis())
+    private var mode = MODE_DAY
     private var chipsToday = 0L
     private var loadToken = 0
 
@@ -53,14 +58,31 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
 
-        savedInstanceState?.getLong(KEY_DAY, 0L)?.takeIf { it > 0L }?.let { selectedDay = it }
+        savedInstanceState?.let {
+            it.getLong(KEY_DAY, 0L).takeIf { day -> day > 0L }?.let { day -> selectedDay = day }
+            mode = it.getInt(KEY_MODE, MODE_DAY)
+        }
 
         binding.list.layoutManager = LinearLayoutManager(this)
-        binding.list.adapter = adapter
+        binding.list.adapter = dayAdapter
         binding.list.itemAnimator = null
-        binding.swipe.setOnRefreshListener { load() }
-        binding.btnGrant.setOnClickListener { openUsageSettings() }
+        binding.timelineList.layoutManager = LinearLayoutManager(this)
+        binding.timelineList.adapter = timelineAdapter
+        binding.timelineList.itemAnimator = null
 
+        binding.swipe.setOnRefreshListener { loadCurrent() }
+        binding.btnGrant.setOnClickListener { openUsageSettings() }
+        binding.viewSwitch.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val wanted = if (checkedId == R.id.btnModeTimeline) MODE_TIMELINE else MODE_DAY
+            if (wanted != mode) {
+                mode = wanted
+                applyMode()
+                loadCurrent()
+            }
+        }
+
+        applyMode()
         applyInsets()
     }
 
@@ -72,6 +94,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putLong(KEY_DAY, selectedDay)
+        outState.putInt(KEY_MODE, mode)
     }
 
     override fun onDestroy() {
@@ -103,17 +126,30 @@ class MainActivity : AppCompatActivity() {
         else -> super.onOptionsItemSelected(item)
     }
 
+    private fun applyMode() {
+        binding.dayContainer.isVisible = mode == MODE_DAY
+        binding.timelineContainer.isVisible = mode == MODE_TIMELINE
+        val id = if (mode == MODE_DAY) R.id.btnModeDay else R.id.btnModeTimeline
+        if (binding.viewSwitch.checkedButtonId != id) binding.viewSwitch.check(id)
+    }
+
     private fun refresh() {
         if (!UsageLockLog.hasUsageAccess(this)) {
             binding.swipe.isRefreshing = false
             renderPermissionNeeded()
             return
         }
-        if (chipsToday != Times.startOfDay(System.currentTimeMillis())) buildChips()
-        load()
+        if (mode == MODE_DAY && chipsToday != Times.startOfDay(System.currentTimeMillis())) {
+            buildChips()
+        }
+        loadCurrent()
     }
 
-    private fun load() {
+    private fun loadCurrent() {
+        if (mode == MODE_DAY) loadDay() else loadTimeline()
+    }
+
+    private fun loadDay() {
         val token = ++loadToken
         val day = selectedDay
         val now = System.currentTimeMillis()
@@ -126,20 +162,40 @@ class MainActivity : AppCompatActivity() {
                 if (log == null) {
                     Snackbar.make(binding.root, R.string.toast_read_failed, Snackbar.LENGTH_LONG).show()
                 } else {
-                    render(log, now)
+                    renderDay(log, now)
                 }
             }
         }
     }
 
-    private fun render(log: DayLog, now: Long) {
+    private fun loadTimeline() {
+        val token = ++loadToken
+        val now = System.currentTimeMillis()
+        val today = Times.startOfDay(now)
+        val from = Times.daysBack(today, RANGE_DAYS - 1)
+        binding.swipe.isRefreshing = true
+        worker.execute {
+            val log = runCatching { UsageLockLog.readRange(this, from, now) }.getOrNull()
+            ui.post {
+                if (token != loadToken || isFinishing || isDestroyed) return@post
+                binding.swipe.isRefreshing = false
+                if (log == null) {
+                    Snackbar.make(binding.root, R.string.toast_read_failed, Snackbar.LENGTH_LONG).show()
+                } else {
+                    renderTimeline(log, from, now)
+                }
+            }
+        }
+    }
+
+    private fun renderDay(log: DayLog, now: Long) {
         if (!log.hasAccess) {
             renderPermissionNeeded()
             return
         }
-        binding.cardPermission.visibility = View.GONE
-        binding.cardSummary.visibility = View.VISIBLE
-        binding.chipsScroll.visibility = View.VISIBLE
+        binding.cardPermission.isVisible = false
+        binding.chipsScroll.isVisible = true
+        binding.cardSummary.isVisible = true
 
         val today = Times.startOfDay(now)
         val title = buildString {
@@ -168,24 +224,62 @@ class MainActivity : AppCompatActivity() {
         binding.tvLockTotal.text = Times.durationCompact(log.totalLockedMs(now))
         binding.tvLockLongest.text = Times.durationCompact(log.longestMs(now))
 
-        adapter.submit(log.sessions, now)
+        dayAdapter.submit(log.sessions, now)
         val empty = log.sessions.isEmpty()
-        binding.list.visibility = if (empty) View.GONE else View.VISIBLE
-        binding.tvEmpty.visibility = if (empty) View.VISIBLE else View.GONE
-        binding.tvEmptyHint.visibility = if (empty) View.VISIBLE else View.GONE
-        binding.tvFootnote.visibility = View.VISIBLE
+        binding.list.isVisible = !empty
+        binding.tvEmpty.isVisible = empty
+        binding.tvEmptyHint.isVisible = empty
+        binding.tvFootnote.isVisible = true
         binding.tvFootnote.text =
             getString(if (log.inferred) R.string.footnote_inferred else R.string.footnote)
     }
 
+    private fun renderTimeline(log: RangeLog, from: Long, now: Long) {
+        if (!log.hasAccess) {
+            renderPermissionNeeded()
+            return
+        }
+        binding.cardPermission.isVisible = false
+
+        val today = Times.startOfDay(now)
+        binding.tvTimelineTitle.text = getString(R.string.timeline_title)
+        binding.tvTimelineRange.text = getString(
+            R.string.timeline_range,
+            Times.monthDay(from),
+            Times.monthDay(today)
+        )
+        binding.tvTimelineSummary.text = getString(
+            R.string.timeline_summary,
+            log.sessions.size,
+            Times.durationCompact(log.totalLockedMs(now)),
+            log.longSessions(now)
+        )
+
+        // Newest first.
+        val ordered = log.sessions.sortedByDescending { it.lockedAt }
+        timelineAdapter.submit(ordered, now)
+        val empty = ordered.isEmpty()
+        binding.timelineList.isVisible = !empty
+        binding.tvTimelineEmpty.isVisible = empty
+        binding.tvFootnote.isVisible = true
+        binding.tvFootnote.text = buildString {
+            append(getString(R.string.timeline_summary_legend))
+            append('\n')
+            append(getString(if (log.inferred) R.string.footnote_inferred else R.string.footnote))
+        }
+    }
+
     private fun renderPermissionNeeded() {
-        binding.cardPermission.visibility = View.VISIBLE
-        binding.cardSummary.visibility = View.GONE
-        binding.chipsScroll.visibility = View.GONE
-        binding.list.visibility = View.GONE
-        binding.tvEmpty.visibility = View.GONE
-        binding.tvEmptyHint.visibility = View.GONE
-        binding.tvFootnote.visibility = View.GONE
+        binding.cardPermission.isVisible = true
+        binding.cardSummary.isVisible = false
+        binding.chipsScroll.isVisible = false
+        binding.list.isVisible = false
+        binding.tvEmpty.isVisible = false
+        binding.tvEmptyHint.isVisible = false
+        binding.timelineList.isVisible = false
+        binding.tvTimelineEmpty.isVisible = false
+        binding.tvFootnote.isVisible = false
+        binding.swipe.isRefreshing = false
     }
 
     private fun buildChips() {
@@ -206,7 +300,7 @@ class MainActivity : AppCompatActivity() {
                 val picked = view.tag as Long
                 if (picked != selectedDay) {
                     selectedDay = picked
-                    load()
+                    loadDay()
                 }
             }
             binding.chipGroup.addView(chip)
@@ -225,8 +319,10 @@ class MainActivity : AppCompatActivity() {
             .build()
         picker.addOnPositiveButtonClickListener { selection ->
             selectedDay = Times.startOfDay(localFromUtcMidnight(selection))
+            mode = MODE_DAY
+            applyMode()
             buildChips()
-            load()
+            loadDay()
         }
         picker.show(supportFragmentManager, "date")
     }
@@ -289,5 +385,9 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_DAY = "selected_day"
+        const val KEY_MODE = "view_mode"
+        const val MODE_DAY = 0
+        const val MODE_TIMELINE = 1
+        const val RANGE_DAYS = 7
     }
 }

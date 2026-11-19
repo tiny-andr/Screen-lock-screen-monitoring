@@ -8,6 +8,7 @@ import java.util.Locale
 object Times {
 
     private val clockFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+    private val monthDayFormat = SimpleDateFormat("M月d日", Locale.getDefault())
     private val weekCn = arrayOf("周日", "周一", "周二", "周三", "周四", "周五", "周六")
 
     fun startOfDay(timeMs: Long): Long {
@@ -48,6 +49,28 @@ object Times {
         } else {
             "${c.get(Calendar.MONTH) + 1}/${c.get(Calendar.DAY_OF_MONTH)}"
         }
+    }
+
+    /** Local calendar day as "11月18日". */
+    fun monthDay(dayMs: Long): String = synchronized(monthDayFormat) {
+        monthDayFormat.format(Date(startOfDay(dayMs)))
+    }
+
+    /** "今天 04:35:12" / "昨天 21:11:48" / "11-18 23:35:07" for a continuous timeline. */
+    fun dayClock(timeMs: Long, todayStart: Long): String {
+        val day = startOfDay(timeMs)
+        val diff = ((todayStart - day) / 86_400_000L).toInt()
+        val prefix = when {
+            diff == 0 -> "今天"
+            diff == 1 -> "昨天"
+            else -> {
+                val c = Calendar.getInstance()
+                c.timeInMillis = day
+                String.format(Locale.getDefault(), "%02d-%02d",
+                    c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
+            }
+        }
+        return "$prefix ${clock(timeMs)}"
     }
 
     /** Compact duration for stat tiles, e.g. "2时49分" or "48秒". */

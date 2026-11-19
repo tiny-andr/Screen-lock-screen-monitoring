@@ -32,7 +32,18 @@
     <string name="action_about">说明</string>
 
     <string name="about_title">关于</string>
-    <string name="about_body">本应用读取 Android 系统的使用情况日志（UsageStats），只取锁屏（KEYGUARD_SHOWN）与解锁（KEYGUARD_HIDDEN）事件，按天整理成「何时锁定、何时解锁」的列表。\n\n· 不申请联网权限，不写入任何文件\n· 不需要 Root，不需要无障碍服务\n· 日志由系统维护，一般只保留最近几天，更早的日期会显示为空\n\n授权路径：设置 → 应用 → 特殊应用权限 → 使用情况访问权限 → 锁屏记录 → 允许。</string>
+    <string name="about_body">本应用读取 Android 系统的使用情况日志（UsageStats），只取锁屏（KEYGUARD_SHOWN）与解锁（KEYGUARD_HIDDEN）事件，按天整理成「何时锁定、何时解锁」的列表。\n\n· 不申请联网权限，不写入任何文件\n· 不需要 Root，不需要无障碍服务\n· 日志由系统维护，一般只保留最近几天，更早的日期会显示为空\n\n「按天」按日期分组；「时间线」把最近 7 天连成一条流水，最新在最上面，超过 2 小时的锁屏用浅色底标出，可按时间推测作息。\n\n授权路径：设置 → 应用 → 特殊应用权限 → 使用情况访问权限 → 锁屏记录 → 允许。</string>
 
     <string name="toast_read_failed">读取系统日志失败</string>
+
+    <string name="mode_day">按天</string>
+    <string name="mode_timeline">时间线</string>
+
+    <string name="timeline_title">最近 7 天</string>
+    <string name="timeline_range">%1$s — %2$s</string>
+    <string name="timeline_summary">%1$d 次锁定 · 累计 %2$s · 长时段 %3$d 次</string>
+    <string name="timeline_summary_legend">浅色底为超过 2 小时的锁屏（≥ 2 小时），可按时间推测作息</string>
+    <string name="timeline_empty">最近 7 天没有锁屏记录</string>
+    <string name="timeline_ongoing">进行中</string>
+    <string name="tag_long">≥ 2 小时</string>
 </resources>
