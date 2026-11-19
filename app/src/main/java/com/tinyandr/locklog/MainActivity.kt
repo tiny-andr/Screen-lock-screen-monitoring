@@ -165,8 +165,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.tvLockCount.text = log.sessions.size.toString()
-        binding.tvLockTotal.text = Times.duration(log.totalLockedMs(now))
-        binding.tvLockLongest.text = Times.duration(log.longestMs(now))
+        binding.tvLockTotal.text = Times.durationCompact(log.totalLockedMs(now))
+        binding.tvLockLongest.text = Times.durationCompact(log.longestMs(now))
 
         adapter.submit(log.sessions, now)
         val empty = log.sessions.isEmpty()

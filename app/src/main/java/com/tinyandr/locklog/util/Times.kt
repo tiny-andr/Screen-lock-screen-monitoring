@@ -50,6 +50,21 @@ object Times {
         }
     }
 
+    /** Compact duration for stat tiles, e.g. "2时49分" or "48秒". */
+    fun durationCompact(ms: Long): String {
+        val totalSec = (ms / 1000L).coerceAtLeast(0L)
+        val h = totalSec / 3600L
+        val m = totalSec % 3600L / 60L
+        val s = totalSec % 60L
+        return when {
+            h > 0 && m > 0 -> "${h}时${m}分"
+            h > 0 -> "${h}时"
+            m > 0 && s > 0 -> "${m}分${s}秒"
+            m > 0 -> "${m}分"
+            else -> "${s}秒"
+        }
+    }
+
     /** Human readable duration, e.g. "1 小时 18 分" or "3 分 12 秒". */
     fun duration(ms: Long): String {
         val totalSec = (ms / 1000L).coerceAtLeast(0L)
