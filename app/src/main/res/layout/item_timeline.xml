@@ -18,6 +18,7 @@
             android:id="@+id/alertFill"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:alpha="0.22"
             android:background="?attr/colorTertiaryContainer"
             android:visibility="gone" />
 

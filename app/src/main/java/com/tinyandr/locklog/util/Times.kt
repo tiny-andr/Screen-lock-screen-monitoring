@@ -79,6 +79,11 @@ object Times {
         val h = totalSec / 3600L
         val m = totalSec % 3600L / 60L
         val s = totalSec % 60L
+        if (h >= 24L) {
+            val days = h / 24L
+            val rest = h % 24L
+            return if (rest > 0L) "${days}天${rest}时" else "${days}天"
+        }
         return when {
             h > 0 && m > 0 -> "${h}时${m}分"
             h > 0 -> "${h}时"
