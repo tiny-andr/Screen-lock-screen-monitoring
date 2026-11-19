@@ -278,6 +278,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             ordered
         }
+        val thresholdText = thresholdLabel(threshold)
         val shownTotal = shown.sumOf { it.durationMs(now) ?: 0L }
         val shownLong = shown.count { (it.durationMs(now) ?: 0L) >= RangeLog.LONG_LOCK_MS }
 
@@ -286,7 +287,7 @@ class MainActivity : AppCompatActivity() {
                 R.string.timeline_summary_filtered,
                 shown.size,
                 ordered.size,
-                Times.durationCompact(threshold),
+                thresholdText,
                 Times.durationCompact(shownTotal),
                 shownLong
             )
@@ -304,7 +305,7 @@ class MainActivity : AppCompatActivity() {
         binding.timelineList.isVisible = !empty
         binding.tvTimelineEmpty.isVisible = empty
         binding.tvTimelineEmpty.text = if (threshold > 0L) {
-            getString(R.string.timeline_empty_filtered, Times.durationCompact(threshold))
+            getString(R.string.timeline_empty_filtered, thresholdLabel(threshold))
         } else {
             getString(R.string.timeline_empty)
         }
@@ -340,7 +341,7 @@ class MainActivity : AppCompatActivity() {
             view.tvFilterEffect.text = if (threshold <= 0L) {
                 getString(R.string.filter_hint_none)
             } else {
-                getString(R.string.filter_hint_effective, Times.durationCompact(threshold))
+                getString(R.string.filter_hint_effective, thresholdLabel(threshold))
             }
         }
         view.swFilter.setOnCheckedChangeListener { _, _ -> refreshHint() }
