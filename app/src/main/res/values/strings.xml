@@ -52,7 +52,7 @@
 
     <string name="filter_title">按间隔筛选</string>
     <string name="filter_switch">只看长间隔</string>
-    <string name="filter_hint_effective">时间线只显示不短于 %1$s 的锁屏。设置里的「隐藏小于 30 分钟」也会参与，两者取较大值。</string>
+    <string name="filter_hint_effective">时间线只显示不短于 %1$s的锁屏。设置里的「隐藏小于 30 分钟」也会参与，两者取较大值。</string>
     <string name="filter_hint_none">当前显示全部记录。</string>
     <string name="threshold_minutes">%1$d 分钟</string>
     <string name="threshold_hours">%1$d 小时</string>
@@ -61,6 +61,6 @@
     <string name="settings_hide_short">隐藏间隔小于 30 分钟的记录</string>
     <string name="settings_hide_short_hint">作用于时间线视图，默认开启；关掉可看到所有零碎的锁屏。</string>
 
-    <string name="timeline_summary_filtered">显示 %1$d / %2$d 段 · 已忽略短于 %3$s 的间隔\n累计 %4$s · 长时段 %5$d 次</string>
-    <string name="timeline_empty_filtered">没有不短于 %1$s 的锁屏记录</string>
+    <string name="timeline_summary_filtered">显示 %1$d / %2$d 段 · 已忽略短于 %3$s的间隔\n累计 %4$s · 长时段 %5$d 次</string>
+    <string name="timeline_empty_filtered">没有不短于 %1$s的锁屏记录</string>
 </resources>
