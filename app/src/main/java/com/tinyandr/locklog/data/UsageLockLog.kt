@@ -9,8 +9,8 @@ import com.tinyandr.locklog.util.Times
 
 /**
  * Reads the system usage-event log and turns keyguard (lock/unlock) events into per-day sessions.
- * Requires only the "usage access" special permission: no root, no accessibility service,
- * no background service and no data written to disk.
+ * Requires only the "usage access" special permission: no root and no accessibility service.
+ * What is read is mirrored into [SessionStore], since the system log only covers about a day.
  */
 object UsageLockLog {
 
@@ -54,6 +54,64 @@ object UsageLockLog {
             sessions = pair(screen, dayStart, dayEnd, now, SCREEN_NON_INTERACTIVE, SCREEN_INTERACTIVE, true),
             inferred = screen.isNotEmpty()
         )
+    }
+
+    /**
+     * [readRange] plus persistence: whatever the system log still holds is saved, then the stored
+     * sessions are read back so days the system has already rotated away remain visible.
+     *
+     * The pairing rules themselves are untouched. The system log stays authoritative for every
+     * moment it still covers; stored rows only fill in the time before that.
+     */
+    fun readRangeCached(context: Context, from: Long, to: Long): RangeLog {
+        val fresh = readRange(context, from, to)
+        if (!fresh.hasAccess) return fresh
+        SessionStore.upsert(context, fresh.sessions, to)
+        val stored = SessionStore.load(context, from, to, live = true)
+        if (stored.isEmpty()) return fresh
+        return RangeLog(
+            sessions = merge(fresh.sessions, stored),
+            inferred = fresh.inferred,
+            hasAccess = true
+        )
+    }
+
+    /** The day view, with stored sessions filling in a day the system log no longer covers. */
+    fun readDayCached(context: Context, dayStart: Long, now: Long): DayLog {
+        val fresh = readDay(context, dayStart, now)
+        if (!fresh.hasAccess) return fresh
+        SessionStore.upsert(context, fresh.sessions, now)
+        val dayEnd = Times.daysBack(dayStart, -1)
+        val stored = SessionStore.loadDay(context, dayStart, dayEnd, now)
+        if (stored.isEmpty()) return fresh
+        return DayLog(
+            dayStart = dayStart,
+            sessions = merge(fresh.sessions, stored),
+            inferred = fresh.inferred,
+            hasAccess = true
+        )
+    }
+
+    /**
+     * Fresh sessions win for every lock start they report. Stored sessions are added only when the
+     * fresh read does not know that lock start at all, which happens once the system has rotated
+     * the event away.
+     */
+    private fun merge(fresh: List<LockSession>, stored: List<LockSession>): List<LockSession> {
+        if (fresh.isEmpty()) return stored
+        val known = HashSet<Long>(fresh.size * 2)
+        for (session in fresh) known.add(session.lockedAt)
+        // The system log is contiguous up to now, so anything older than its first event is a gap.
+        val floor = fresh.first().lockedAt
+        val out = ArrayList<LockSession>(fresh.size + stored.size)
+        for (session in stored) {
+            if (session.lockedAt >= floor) continue
+            if (!known.add(session.lockedAt)) continue
+            out += session
+        }
+        out += fresh
+        out.sortBy { it.lockedAt }
+        return out
     }
 
     /**

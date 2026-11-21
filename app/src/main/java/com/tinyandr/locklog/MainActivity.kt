@@ -177,7 +177,7 @@ class MainActivity : AppCompatActivity() {
         val now = System.currentTimeMillis()
         binding.swipe.isRefreshing = true
         worker.execute {
-            val log = runCatching { UsageLockLog.readDay(this, day, now) }.getOrNull()
+            val log = runCatching { UsageLockLog.readDayCached(this, day, now) }.getOrNull()
             ui.post {
                 if (token != loadToken || isFinishing || isDestroyed) return@post
                 binding.swipe.isRefreshing = false
@@ -197,7 +197,7 @@ class MainActivity : AppCompatActivity() {
         val from = Times.daysBack(today, RANGE_DAYS - 1)
         binding.swipe.isRefreshing = true
         worker.execute {
-            val log = runCatching { UsageLockLog.readRange(this, from, now) }.getOrNull()
+            val log = runCatching { UsageLockLog.readRangeCached(this, from, now) }.getOrNull()
             ui.post {
                 if (token != loadToken || isFinishing || isDestroyed) return@post
                 binding.swipe.isRefreshing = false
