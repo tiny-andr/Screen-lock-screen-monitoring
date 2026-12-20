@@ -9,7 +9,6 @@ object Times {
 
     private val clockFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
     private val monthDayFormat = SimpleDateFormat("M月d日", Locale.getDefault())
-    private val weekCn = arrayOf("周日", "周一", "周二", "周三", "周四", "周五", "周六")
 
     fun startOfDay(timeMs: Long): Long {
         val c = Calendar.getInstance()
@@ -30,26 +29,6 @@ object Times {
     }
 
     fun clock(timeMs: Long): String = synchronized(clockFormat) { clockFormat.format(Date(timeMs)) }
-
-    fun dateTitle(dayStart: Long): String {
-        val c = Calendar.getInstance()
-        c.timeInMillis = dayStart
-        return "${c.get(Calendar.MONTH) + 1}月${c.get(Calendar.DAY_OF_MONTH)}日 ${weekCn[c.get(Calendar.DAY_OF_WEEK) - 1]}"
-    }
-
-    /** Short label for the day chips. */
-    fun chipLabel(dayStart: Long, todayStart: Long): String {
-        val diff = ((todayStart - dayStart) / 86_400_000L).toInt()
-        if (diff == 0) return "今天"
-        if (diff == 1) return "昨天"
-        val c = Calendar.getInstance()
-        c.timeInMillis = dayStart
-        return if (diff in 2..6) {
-            weekCn[c.get(Calendar.DAY_OF_WEEK) - 1]
-        } else {
-            "${c.get(Calendar.MONTH) + 1}/${c.get(Calendar.DAY_OF_MONTH)}"
-        }
-    }
 
     /** Local calendar day as "11月18日". */
     fun monthDay(dayMs: Long): String = synchronized(monthDayFormat) {

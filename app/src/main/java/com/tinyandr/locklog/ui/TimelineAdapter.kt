@@ -18,23 +18,28 @@ class TimelineAdapter : ListAdapter<LockSession, TimelineAdapter.Holder>(DIFF) {
 
     private var now: Long = System.currentTimeMillis()
     private var todayStart: Long = Times.startOfDay(now)
+    private var hideTags: Boolean = false
 
-    fun submit(sessions: List<LockSession>, now: Long) {
+    fun submit(sessions: List<LockSession>, now: Long, hideTags: Boolean) {
+        val tagsChanged = this.hideTags != hideTags
         this.now = now
         this.todayStart = Times.startOfDay(now)
-        submitList(sessions)
+        this.hideTags = hideTags
+        submitList(sessions) {
+            if (tagsChanged) notifyItemRangeChanged(0, itemCount)
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
         Holder(ItemTimelineBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(getItem(position), now, todayStart)
+        holder.bind(getItem(position), now, todayStart, hideTags)
     }
 
     class Holder(private val binding: ItemTimelineBinding) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(session: LockSession, now: Long, todayStart: Long) {
+        fun bind(session: LockSession, now: Long, todayStart: Long, hideTags: Boolean) {
             val context = binding.root.context
             val duration = session.durationMs(now)
             val long = (duration ?: 0L) >= RangeLog.LONG_LOCK_MS
@@ -54,7 +59,8 @@ class TimelineAdapter : ListAdapter<LockSession, TimelineAdapter.Holder>(DIFF) {
             if (session.inferred) tags += context.getString(R.string.tag_inferred)
             if (session.ongoing) tags += context.getString(R.string.tag_ongoing)
             binding.tvTag.text = tags.joinToString(" · ")
-            binding.tvTag.visibility = if (tags.isEmpty()) View.GONE else View.VISIBLE
+            binding.tvTag.visibility =
+                if (hideTags || tags.isEmpty()) View.GONE else View.VISIBLE
         }
     }
 

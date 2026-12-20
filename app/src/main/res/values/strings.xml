@@ -3,12 +3,9 @@
     <string name="app_name">锁屏记录</string>
 
     <string name="permission_title">需要「使用情况访问权限」</string>
-    <string name="permission_body">系统把锁屏、解锁事件记录在使用情况日志里。授权后本应用只读取这些事件，用于按天展示；不联网，不写任何文件。</string>
+    <string name="permission_body">系统把锁屏、解锁事件记录在使用情况日志里。授权后本应用只读取这些事件，用于按时间线展示；不联网，不写任何文件。</string>
     <string name="permission_button">去授权</string>
 
-    <string name="metric_count">锁定次数</string>
-    <string name="metric_total">锁屏总时长</string>
-    <string name="metric_longest">最长一次</string>
 
     <string name="label_locked">锁定</string>
     <string name="label_unlocked">解锁</string>
@@ -17,26 +14,17 @@
     <string name="tag_inferred">推断</string>
     <string name="duration_unknown">—</string>
 
-    <string name="day_today">今天</string>
-    <string name="day_yesterday">昨天</string>
-    <string name="day_no_record">这一天没有锁屏记录</string>
-    <string name="day_no_record_hint">可能当天没有锁屏，或系统已清理更早的使用情况日志（通常只保留最近几天）。</string>
-    <string name="day_sub_empty">无记录</string>
-    <string name="day_sub">首次锁定 %1$s · 最后解锁 %2$s</string>
 
     <string name="footnote">数据来自系统「使用情况」日志；读到后会在本机保存一份，更早的日期也能回看。只读，不联网。</string>
     <string name="footnote_inferred">本日缺少锁屏事件，列表中按屏幕开关状态推断。</string>
     <string name="action_refresh">刷新</string>
-    <string name="action_date">选择日期</string>
     <string name="action_about">说明</string>
 
     <string name="about_title">关于</string>
-    <string name="about_body">本应用读取 Android 系统的使用情况日志（UsageStats），只取锁屏（KEYGUARD_SHOWN）与解锁（KEYGUARD_HIDDEN）事件，按天整理成「何时锁定、何时解锁」的列表。\n\n· 不申请联网权限，不向外发送任何数据\n· 读到的锁屏时间段保存一份在本机（应用私有目录），因为系统日志只保留约一天\n· 保存的内容只有「锁定时间、解锁时间」两项，保留 120 天\n· 不需要 Root，不需要无障碍服务\n\n「时间线」是默认视图，把最近 7 天连成一条流水，最新在最上面，超过 2 小时的锁屏用浅色底标出。「按天」按日期分组看单日明细。\n\n默认隐藏小于 30 分钟的间隔，也可以从工具栏漏斗按 5 分钟 ~ 8 小时筛选；两者在设置里都能改。\n\n授权路径：设置 → 应用 → 特殊应用权限 → 使用情况访问权限 → 锁屏记录 → 允许。</string>
+    <string name="about_body">本应用读取 Android 系统的使用情况日志（UsageStats），只取锁屏（KEYGUARD_SHOWN）与解锁（KEYGUARD_HIDDEN）事件，按时间顺序整理成「何时锁定、何时解锁」的列表。\n\n· 不申请联网权限，不向外发送任何数据\n· 读到的锁屏时间段保存一份在本机（应用私有目录），因为系统日志只保留约一天\n· 保存的内容只有「锁定时间、解锁时间」两项，保留 120 天\n· 不需要 Root，不需要无障碍服务\n\n时间线把最近 7 天连成一条流水，最新在最上面，超过 2 小时的锁屏用浅色底标出。\n\n默认隐藏小于 30 分钟的间隔，也可以从工具栏漏斗按 5 分钟 ~ 8 小时筛选；两者在设置里都能改。\n\n授权路径：设置 → 应用 → 特殊应用权限 → 使用情况访问权限 → 锁屏记录 → 允许。</string>
 
     <string name="toast_read_failed">读取系统日志失败</string>
 
-    <string name="mode_day">按天</string>
-    <string name="mode_timeline">时间线</string>
 
     <string name="timeline_title">最近 7 天</string>
     <string name="timeline_range">%1$s — %2$s</string>
@@ -59,6 +47,8 @@
     <string name="settings_title">设置</string>
     <string name="settings_hide_short">隐藏间隔小于 30 分钟的记录</string>
     <string name="settings_hide_short_hint">作用于时间线视图，默认开启；关掉可看到所有零碎的锁屏。</string>
+    <string name="settings_hide_tags">隐藏每条记录右下角的标记</string>
+    <string name="settings_hide_tags_hint">开启后不显示「≥ 2 小时」「跨日」「推断」「未解锁」等右下角标记，默认关闭。</string>
 
     <string name="timeline_summary_filtered">显示 %1$d / %2$d 段 · 已忽略短于 %3$s的间隔\n累计 %4$s · 长时段 %5$d 次</string>
     <string name="timeline_empty_filtered">没有不短于 %1$s的锁屏记录</string>

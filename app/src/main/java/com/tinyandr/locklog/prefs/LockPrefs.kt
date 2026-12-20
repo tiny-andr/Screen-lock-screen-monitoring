@@ -25,6 +25,11 @@ class LockPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_HIDE_SHORT, true)
         set(value) = prefs.edit().putBoolean(KEY_HIDE_SHORT, value).apply()
 
+    /** Setting: hide the tag column at the bottom-right of every timeline record. Off by default. */
+    var hideTags: Boolean
+        get() = prefs.getBoolean(KEY_HIDE_TAGS, false)
+        set(value) = prefs.edit().putBoolean(KEY_HIDE_TAGS, value).apply()
+
     /** Effective "show only periods at least this long" threshold, 0 = show everything. */
     fun thresholdMs(): Long = maxOf(
         if (hideShort) HIDE_SHORT_MS else 0L,
@@ -49,5 +54,6 @@ class LockPrefs(context: Context) {
         private const val KEY_FILTER_ENABLED = "filter_enabled"
         private const val KEY_FILTER_MS = "filter_ms"
         private const val KEY_HIDE_SHORT = "hide_short"
+        private const val KEY_HIDE_TAGS = "hide_tags"
     }
 }
