@@ -18,26 +18,23 @@ class TimelineAdapter : ListAdapter<LockSession, TimelineAdapter.Holder>(DIFF) {
 
     private var now: Long = System.currentTimeMillis()
     private var todayStart: Long = Times.startOfDay(now)
-    private var hideCrossDay = false
 
-    fun submit(sessions: List<LockSession>, now: Long, hideCrossDay: Boolean) {
-        val changed = this.hideCrossDay != hideCrossDay
+    fun submit(sessions: List<LockSession>, now: Long) {
         this.now = now
         this.todayStart = Times.startOfDay(now)
-        this.hideCrossDay = hideCrossDay
-        if (changed) submitList(null) { submitList(sessions) } else submitList(sessions)
+        submitList(sessions)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
         Holder(ItemTimelineBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(getItem(position), now, todayStart, hideCrossDay)
+        holder.bind(getItem(position), now, todayStart)
     }
 
     class Holder(private val binding: ItemTimelineBinding) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(session: LockSession, now: Long, todayStart: Long, hideCrossDay: Boolean) {
+        fun bind(session: LockSession, now: Long, todayStart: Long) {
             val context = binding.root.context
             val duration = session.durationMs(now)
             val long = (duration ?: 0L) >= RangeLog.LONG_LOCK_MS
@@ -53,7 +50,7 @@ class TimelineAdapter : ListAdapter<LockSession, TimelineAdapter.Holder>(DIFF) {
 
             val tags = ArrayList<String>(3)
             if (long) tags += context.getString(R.string.tag_long)
-            if (session.crossesDay && !hideCrossDay) tags += context.getString(R.string.tag_cross_day)
+            if (session.crossesDay) tags += context.getString(R.string.tag_cross_day)
             if (session.inferred) tags += context.getString(R.string.tag_inferred)
             if (session.ongoing) tags += context.getString(R.string.tag_ongoing)
             binding.tvTag.text = tags.joinToString(" · ")

@@ -20,15 +20,19 @@ class LockPrefs(context: Context) {
         get() = prefs.getLong(KEY_FILTER_MS, DEFAULT_FILTER_MS)
         set(value) = prefs.edit().putLong(KEY_FILTER_MS, value).apply()
 
-    /** Setting: hide the "crosses midnight" tag on each record. Off by default. */
-    var hideCrossDay: Boolean
-        get() = prefs.getBoolean(KEY_HIDE_CROSS_DAY, false)
-        set(value) = prefs.edit().putBoolean(KEY_HIDE_CROSS_DAY, value).apply()
+    /** Setting: hide lock periods shorter than [HIDE_SHORT_MS]. On by default. */
+    var hideShort: Boolean
+        get() = prefs.getBoolean(KEY_HIDE_SHORT, true)
+        set(value) = prefs.edit().putBoolean(KEY_HIDE_SHORT, value).apply()
 
     /** Effective "show only periods at least this long" threshold, 0 = show everything. */
-    fun thresholdMs(): Long = if (filterEnabled) filterMs else 0L
+    fun thresholdMs(): Long = maxOf(
+        if (hideShort) HIDE_SHORT_MS else 0L,
+        if (filterEnabled) filterMs else 0L
+    )
 
     companion object {
+        const val HIDE_SHORT_MS = 30L * 60L * 1000L
         const val DEFAULT_FILTER_MS = 30L * 60L * 1000L
 
         /** Threshold choices offered in the filter sheet. */
@@ -44,6 +48,6 @@ class LockPrefs(context: Context) {
 
         private const val KEY_FILTER_ENABLED = "filter_enabled"
         private const val KEY_FILTER_MS = "filter_ms"
-        private const val KEY_HIDE_CROSS_DAY = "hide_cross_day"
+        private const val KEY_HIDE_SHORT = "hide_short"
     }
 }

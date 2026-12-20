@@ -246,7 +246,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvLockTotal.text = Times.durationCompact(log.totalLockedMs(now))
         binding.tvLockLongest.text = Times.durationCompact(log.longestMs(now))
 
-        dayAdapter.submit(log.sessions, now, prefs.hideCrossDay)
+        dayAdapter.submit(log.sessions, now)
         val empty = log.sessions.isEmpty()
         binding.list.isVisible = !empty
         binding.tvEmpty.isVisible = empty
@@ -300,7 +300,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        timelineAdapter.submit(shown, now, prefs.hideCrossDay)
+        timelineAdapter.submit(shown, now)
         val empty = shown.isEmpty()
         binding.timelineList.isVisible = !empty
         binding.tvTimelineEmpty.isVisible = empty
@@ -337,7 +337,7 @@ class MainActivity : AppCompatActivity() {
 
         fun refreshHint() {
             val choice = selectedChipMs(view.chipFilter) ?: prefs.filterMs
-            val threshold = if (view.swFilter.isChecked) choice else 0L
+            val threshold = effectiveThreshold(view.swFilter.isChecked, choice)
             view.tvFilterEffect.text = if (threshold <= 0L) {
                 getString(R.string.filter_hint_none)
             } else {
@@ -364,18 +364,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun showSettingsDialog() {
         val view = DialogSettingsBinding.inflate(layoutInflater)
-        view.cbHideCrossDay.isChecked = prefs.hideCrossDay
+        view.cbHideShort.isChecked = prefs.hideShort
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.settings_title)
             .setView(view.root)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                prefs.hideCrossDay = view.cbHideCrossDay.isChecked
+                prefs.hideShort = view.cbHideShort.isChecked
                 invalidateOptionsMenu()
-                loadCurrent()
+                loadTimeline()
             }
             .show()
     }
+
+    private fun effectiveThreshold(filterEnabled: Boolean, choiceMs: Long): Long = maxOf(
+        if (prefs.hideShort) LockPrefs.HIDE_SHORT_MS else 0L,
+        if (filterEnabled) choiceMs else 0L
+    )
 
     private fun buildFilterChips(group: com.google.android.material.chip.ChipGroup, selectedMs: Long) {
         group.removeAllViews()
