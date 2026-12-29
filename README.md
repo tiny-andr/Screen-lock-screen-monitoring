@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-CN.md)
 
+<img src="docs/screenshot.png" alt="Screen Lock Log screenshot" width="320" />
+
 You really can use this app to roughly estimate your sleep time.
 
 Reads Android's lock / unlock records and shows the last 7 days on a timeline of when the device was locked and unlocked, making it easy to review your routine and sleep hours.
