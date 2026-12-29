@@ -42,6 +42,8 @@
 gradle assembleDebug
 ```
 
+安装包同时支持 `arm64-v8a`（armv8）与 `armeabi-v7a`（armv7），发布产物命名为 `ScreenLockMonitor-v<版本号>-android-universal.apk`。
+
 ## 签名
 
 仓库里的 `app/keystore-debug.jks` 是调试级固定密钥（别名 `androiddebugkey`，口令 `android`），
