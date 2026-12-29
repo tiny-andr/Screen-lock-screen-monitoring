@@ -1,61 +1,50 @@
-# 锁屏记录 ScreenLockMonitor
+# Screen Lock Log
 
-读取 Android 系统使用情况（UsageStats）日志里的锁屏 / 解锁事件，按天展示「什么时候被锁定、什么时候被解锁」。
-原生 Material 3 界面，深色模式与动态取色自动跟随系统。
+English | [简体中文](README.zh-CN.md)
 
-- 运行环境：Android 14+（目标 Android 16 / API 36）
-- 云编译：GitHub Actions（推送到 main 自动出 `app-debug.apk`）
-- 权限：只需「使用情况访问权限」特殊权限，无 root、无无障碍、无联网
-## 实现原理
+You really can use this app to roughly estimate your sleep time.
 
-系统把 `KEYGUARD_SHOWN`（锁屏）与 `KEYGUARD_HIDDEN`（解锁）事件写入使用情况日志，
-`UsageStatsManager.queryEvents()` 可按时间区间读回这些事件。
-应用把相邻的「锁屏 → 解锁」配对成一段锁屏区间，按天分组并统计次数、总时长与最长一次。
+Reads Android's lock / unlock records and shows the last 7 days on a timeline of when the device was locked and unlocked, making it easy to review your routine and sleep hours.
 
-- 默认视图是**时间线**；工具栏漏斗可按 5 分钟 / 10 分钟 / 30 分钟 / 1 小时 / 2 小时 / 4 小时 / 8 小时筛出长间隔
-- 设置里默认勾选「隐藏间隔小于 30 分钟的记录」（只作用于时间线）
-- 有两种视图：
-  - **按天**：只查选中那天（[当天零点 - 24h, 次日零点)），列出当天每次「锁定 → 解锁」
-  - **时间线**：把最近 7 天连成一条流水（最新在最上面），跨日的锁屏不再被午夜截断；超过 2 小时的锁屏用浅色底高亮，便于推测作息
-- 若某天完全没有 keyguard 事件（部分 ROM 会省略），退回用 `SCREEN_NON_INTERACTIVE` / `SCREEN_INTERACTIVE` 推断，并标注「推断」
-- **系统日志只保留约一天，所以读到之后会存一份在本机**（见下节）
+## What it does
 
-## 本地存储
+- **Last 7 days timeline**: joins each day into one flow, newest first, with cross-day locks kept intact
+- **Long-lock highlight**: lock periods over 2 hours are marked with a light background to help estimate sleep time
+- **Interval filter**: the toolbar funnel offers 5 min / 10 min / 30 min / 1 h / 2 h / 4 h / 8 h
+- **Hide short intervals**: intervals shorter than 30 minutes are hidden by default and can be changed in Settings
+- **Older days**: read lock sessions are kept on-device for 120 days, so they remain visible after the system log rotates
+- **Automatic update check**: checks for new versions on startup, or manually; the package is verified before installation
 
-系统把原始事件保留大约一天，过了就直接轮转掉。为了能回看更早的日期，应用把读到的
-「锁定时段」写进自己的私有 SQLite（`sessions.db`）：
+## Languages
 
-- 只存两列：锁定时间、解锁时间。不存应用名、不存屏幕事件、不存任何其它内容
-- 每条新读取都会 upsert；未解锁的那段在下次读到解锁事件时自动补全，不会被旧快照锁死
-- 屏幕推断出来的时段**不落库**，避免和同区间的真实记录重复
-- 保留 120 天，更老的自动删除
-- 后台每 6 小时跑一次（WorkManager），即使几天不打开应用也不会断档
-- 系统日志仍是权威来源：两者重叠时以系统日志为准，本地只补系统已经删掉的部分
+English · 简体中文 · Español · Français · Deutsch · 日本語 · Português (Brasil) · Русский
 
-## 构建
+Use the language icon in the toolbar to switch at any time, or follow the system language.
 
-推送到 `main` 触发 `.github/workflows/build.yml`，产物为 `app-debug.apk`（Actions 页面或 artifact 下载）。
+## Requirements
 
-本地构建（需要 JDK 17 + Android SDK 36）：
+- Android 14 or later
+- Usage access permission; no root and no accessibility service required
 
-```bash
-gradle assembleDebug
-```
+## Download and install
 
-安装包同时支持 `arm64-v8a`（armv8）与 `armeabi-v7a`（armv7），发布产物命名为 `ScreenLockMonitor-v<版本号>-android-universal.apk`。
+Download from [GitHub Releases](https://github.com/tiny-andr/Screen-lock-screen-monitoring/releases/latest):
 
-## 签名
+`ScreenLockMonitor-v<version>-android-universal.apk`
 
-仓库里的 `app/keystore-debug.jks` 是调试级固定密钥（别名 `androiddebugkey`，口令 `android`），
-让每次云编译产物签名一致、可以直接覆盖安装。仅用于自用，不要拿去发布。
+- Supports both arm64 (armv8) and armv7 devices
+- Installing over an existing version keeps local records and settings
+- In-app updates require allowing the app to install unknown apps
 
-## 首次使用
+## First use
 
-1. 打开应用，点「去授权」
-2. 设置 → 应用 → 特殊应用权限 → 使用情况访问权限 → 锁屏记录 → 允许
-3. 返回应用即可看到最近 7 天的记录，右上角日历图标可选历史日期
+1. Open the app and tap "Grant access"
+2. Settings → Apps → Special app access → Usage access → Screen Lock Log → Allow
+3. Return to the app to see the last 7 days of records
 
-## 说明
+## Privacy
 
-- 应用不申请 INTERNET 权限，数据不外发；读到的锁屏时段在本机私有目录留一份，用于回看系统日志已删除的日期
-- 锁屏时长统计按「锁屏事件到解锁事件」的间隔计算，跨日的区间只统计当天部分
+- No data is uploaded
+- Network access is used only for update checks: fetching and downloading packages from GitHub Releases
+- Only lock time and unlock time are recorded, stored in private app storage for 120 days
+- No unrelated permissions such as contacts, location, or camera

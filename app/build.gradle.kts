@@ -11,8 +11,8 @@ android {
         applicationId = "com.tinyandr.locklog"
         minSdk = 34
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
@@ -21,6 +21,15 @@ android {
 
     buildFeatures {
         viewBinding = true
+    }
+
+    applicationVariants.all {
+        if (buildType.name == "release") {
+            outputs.all {
+                (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
+                    "ScreenLockMonitor-v${versionName}-android-universal.apk"
+            }
+        }
     }
 
     signingConfigs {

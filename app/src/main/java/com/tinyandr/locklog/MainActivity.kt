@@ -7,13 +7,17 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -28,9 +32,17 @@ import com.tinyandr.locklog.data.UsageLockLog
 import com.tinyandr.locklog.databinding.ActivityMainBinding
 import com.tinyandr.locklog.databinding.DialogFilterBinding
 import com.tinyandr.locklog.databinding.DialogSettingsBinding
+import com.tinyandr.locklog.databinding.DialogUpdateProgressBinding
 import com.tinyandr.locklog.prefs.LockPrefs
 import com.tinyandr.locklog.ui.TimelineAdapter
+import com.tinyandr.locklog.update.UpdateAsset
+import com.tinyandr.locklog.update.UpdateChecker
+import com.tinyandr.locklog.update.UpdateDownloadException
+import com.tinyandr.locklog.update.UpdateDownloader
+import com.tinyandr.locklog.update.UpdateManifest
+import com.tinyandr.locklog.update.UpdateResult
 import com.tinyandr.locklog.util.Times
+import java.io.File
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
@@ -38,10 +50,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val prefs by lazy { LockPrefs(this) }
     private val worker = Executors.newSingleThreadExecutor()
+    private val updateExecutor = Executors.newSingleThreadExecutor()
     private val ui = Handler(Looper.getMainLooper())
     private val timelineAdapter = TimelineAdapter()
 
     private var loadToken = 0
+    private var pendingInstallFile: File? = null
 
     private val settingsLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
@@ -61,15 +75,18 @@ class MainActivity : AppCompatActivity() {
         binding.btnGrant.setOnClickListener { openUsageSettings() }
 
         applyInsets()
+        if (savedInstanceState == null) maybeAutoCheckUpdates()
     }
 
     override fun onResume() {
         super.onResume()
         refresh()
+        resumePendingInstall()
     }
 
     override fun onDestroy() {
         worker.shutdownNow()
+        updateExecutor.shutdownNow()
         super.onDestroy()
     }
 
@@ -90,8 +107,18 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
+        R.id.action_language -> {
+            showLanguageDialog()
+            true
+        }
+
         R.id.action_refresh -> {
             refresh()
+            true
+        }
+
+        R.id.action_check_update -> {
+            checkForUpdates(manual = true)
             true
         }
 
@@ -149,8 +176,8 @@ class MainActivity : AppCompatActivity() {
         binding.tvTimelineTitle.text = getString(R.string.timeline_title)
         binding.tvTimelineRange.text = getString(
             R.string.timeline_range,
-            Times.monthDay(from),
-            Times.monthDay(today)
+            Times.monthDay(this, from),
+            Times.monthDay(this, today)
         )
 
         val threshold = prefs.thresholdMs()
@@ -170,14 +197,14 @@ class MainActivity : AppCompatActivity() {
                 shown.size,
                 ordered.size,
                 thresholdText,
-                Times.durationCompact(shownTotal),
+                Times.durationCompact(this, shownTotal),
                 shownLong
             )
         } else {
             getString(
                 R.string.timeline_summary,
                 ordered.size,
-                Times.durationCompact(shownTotal),
+                Times.durationCompact(this, shownTotal),
                 shownLong
             )
         }
@@ -240,10 +267,38 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun showLanguageDialog() {
+        val labels = arrayOf(getString(R.string.language_system)) +
+            resources.getStringArray(R.array.language_names)
+        val current = AppCompatDelegate.getApplicationLocales()
+            .toLanguageTags()
+            .split(',')
+            .firstOrNull()
+            .orEmpty()
+        val checked = LANGUAGE_TAGS.indexOfFirst { it.isNotEmpty() && it.equals(current, ignoreCase = true) }
+            .let { if (it < 0) 0 else it }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.language_title)
+            .setSingleChoiceItems(labels, checked) { dialog, which ->
+                dialog.dismiss()
+                val tag = LANGUAGE_TAGS[which]
+                val locales = if (tag.isEmpty()) {
+                    LocaleListCompat.getEmptyLocaleList()
+                } else {
+                    LocaleListCompat.forLanguageTags(tag)
+                }
+                AppCompatDelegate.setApplicationLocales(locales)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun showSettingsDialog() {
         val view = DialogSettingsBinding.inflate(layoutInflater)
         view.cbHideShort.isChecked = prefs.hideShort
         view.cbHideTags.isChecked = prefs.hideTags
+        view.cbAutoUpdate.isChecked = prefs.autoUpdateCheck
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.settings_title)
             .setView(view.root)
@@ -251,10 +306,146 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 prefs.hideShort = view.cbHideShort.isChecked
                 prefs.hideTags = view.cbHideTags.isChecked
+                prefs.autoUpdateCheck = view.cbAutoUpdate.isChecked
                 invalidateOptionsMenu()
                 loadTimeline()
             }
             .show()
+    }
+
+    private fun maybeAutoCheckUpdates() {
+        if (prefs.autoUpdateCheck) checkForUpdates(manual = false)
+    }
+
+    private fun checkForUpdates(manual: Boolean) {
+        if (manual) {
+            Snackbar.make(binding.root, R.string.update_checking, Snackbar.LENGTH_SHORT).show()
+        }
+        updateExecutor.execute {
+            val result = runCatching { UpdateChecker.check(this) }
+            ui.post {
+                if (isFinishing || isDestroyed) return@post
+                result.onSuccess { value ->
+                    when (value) {
+                        is UpdateResult.UpToDate -> if (manual) {
+                            Snackbar.make(binding.root, R.string.update_up_to_date, Snackbar.LENGTH_SHORT).show()
+                        }
+
+                        is UpdateResult.Available -> {
+                            val suppressed = !manual && (
+                                value.manifest.version == prefs.skippedVersion ||
+                                    value.manifest.version == promptedVersionInSession
+                                )
+                            if (!suppressed) showUpdateDialog(value.manifest, value.asset)
+                        }
+                    }
+                }.onFailure {
+                    if (manual) {
+                        Snackbar.make(binding.root, R.string.update_check_failed, Snackbar.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showUpdateDialog(manifest: UpdateManifest, asset: UpdateAsset) {
+        promptedVersionInSession = manifest.version
+        val message = buildString {
+            append(getString(R.string.update_size, Formatter.formatShortFileSize(this@MainActivity, asset.size)))
+            if (manifest.notes.isNotBlank()) {
+                append("\n\n")
+                append(manifest.notes)
+            }
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.update_dialog_title, manifest.version))
+            .setMessage(message)
+            .setPositiveButton(R.string.update_now) { _, _ -> startUpdateDownload(asset) }
+            .setNeutralButton(R.string.update_skip) { _, _ -> prefs.skippedVersion = manifest.version }
+            .setNegativeButton(R.string.update_later, null)
+            .show()
+    }
+
+    private fun startUpdateDownload(asset: UpdateAsset) {
+        val view = DialogUpdateProgressBinding.inflate(layoutInflater)
+        view.tvUpdateProgress.text = getString(R.string.update_downloading_percent, 0)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_downloading)
+            .setView(view.root)
+            .setCancelable(false)
+            .show()
+
+        updateExecutor.execute {
+            val outcome = runCatching {
+                UpdateDownloader.download(this, asset) { percent ->
+                    ui.post {
+                        if (!isFinishing && !isDestroyed && dialog.isShowing) {
+                            view.pbUpdate.progress = percent
+                            view.tvUpdateProgress.text =
+                                getString(R.string.update_downloading_percent, percent)
+                        }
+                    }
+                }
+            }
+            ui.post {
+                if (dialog.isShowing) dialog.dismiss()
+                if (isFinishing || isDestroyed) return@post
+                outcome.onSuccess { file ->
+                    if (packageManager.canRequestPackageInstalls()) {
+                        installApk(file)
+                    } else {
+                        askInstallPermission(file)
+                    }
+                }.onFailure { error ->
+                    val message = if ((error as? UpdateDownloadException)?.verifyFailed == true) {
+                        R.string.update_verify_failed
+                    } else {
+                        R.string.update_download_failed
+                    }
+                    Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun askInstallPermission(file: File) {
+        pendingInstallFile = file
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_install_permission_title)
+            .setMessage(R.string.update_install_permission_body)
+            .setPositiveButton(R.string.update_install_permission_settings) { _, _ ->
+                runCatching {
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:$packageName")
+                        )
+                    )
+                }
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> pendingInstallFile = null }
+            .show()
+    }
+
+    private fun resumePendingInstall() {
+        val file = pendingInstallFile ?: return
+        if (packageManager.canRequestPackageInstalls()) {
+            pendingInstallFile = null
+            installApk(file)
+        }
+    }
+
+    private fun installApk(file: File) {
+        runCatching {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        }.onFailure {
+            Snackbar.make(binding.root, R.string.update_install_failed, Snackbar.LENGTH_LONG).show()
+        }
     }
 
     private fun effectiveThreshold(filterEnabled: Boolean, choiceMs: Long): Long = maxOf(
@@ -329,5 +520,10 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val RANGE_DAYS = 7
+
+        val LANGUAGE_TAGS = arrayOf("", "en", "zh-CN", "es", "fr", "de", "ja", "pt-BR", "ru")
+
+        /** Suppresses repeated prompts for the same version within one app process session. */
+        var promptedVersionInSession: String? = null
     }
 }

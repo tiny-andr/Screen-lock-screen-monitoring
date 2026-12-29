@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">锁屏记录</string>
+
+    <string name="permission_title">需要「使用情况访问权限」</string>
+    <string name="permission_body">系统把锁屏、解锁事件记录在使用情况日志里。授权后本应用只读取这些事件，用于按时间线展示；数据只保存在本机，联网仅用于检查 GitHub 发布页的更新。</string>
+    <string name="permission_button">去授权</string>
+
+    <string name="label_locked">锁定</string>
+    <string name="label_unlocked">解锁</string>
+    <string name="tag_ongoing">未解锁</string>
+    <string name="tag_cross_day">跨日</string>
+    <string name="tag_inferred">推断</string>
+    <string name="duration_unknown">—</string>
+
+    <string name="footnote">数据来自系统「使用情况」日志；读到后会在本机保存一份，更早的日期也能回看。只读；联网仅用于检查更新。</string>
+    <string name="footnote_inferred">本日缺少锁屏事件，列表中按屏幕开关状态推断。</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_about">说明</string>
+    <string name="action_filter">筛选</string>
+    <string name="action_settings">设置</string>
+    <string name="action_language">语言</string>
+    <string name="action_check_update">检查更新</string>
+
+    <string name="about_title">关于</string>
+    <string name="about_body">本应用读取 Android 系统的使用情况日志（UsageStats），只取锁屏（KEYGUARD_SHOWN）与解锁（KEYGUARD_HIDDEN）事件，按时间顺序整理成「何时锁定、何时解锁」的列表。\n\n· 不上传任何数据；仅在检查更新时访问 GitHub 发布页\n· 读到的锁屏时间段保存一份在本机（应用私有目录），因为系统日志只保留约一天\n· 保存的内容只有「锁定时间、解锁时间」两项，保留 120 天\n· 更新从 GitHub Release 下载，先校验大小与 SHA-256 再安装\n· 不需要 Root，不需要无障碍服务\n\n时间线把最近 7 天连成一条流水，最新在最上面，超过 2 小时的锁屏用浅色底标出。\n\n默认隐藏小于 30 分钟的间隔，也可以从工具栏漏斗按 5 分钟 ~ 8 小时筛选；两者在设置里都能改。\n\n授权路径：设置 → 应用 → 特殊应用权限 → 使用情况访问权限 → 锁屏记录 → 允许。</string>
+
+    <string name="toast_read_failed">读取系统日志失败</string>
+
+    <string name="timeline_title">最近 7 天</string>
+    <string name="timeline_range">%1$s — %2$s</string>
+    <string name="timeline_summary">%1$d 次锁定 · 累计 %2$s · 长时段 %3$d 次</string>
+    <string name="timeline_summary_legend">浅色底为超过 2 小时的锁屏（≥ 2 小时），可按时间推测作息</string>
+    <string name="timeline_empty">最近 7 天没有锁屏记录</string>
+    <string name="timeline_ongoing">进行中</string>
+    <string name="tag_long">≥ 2 小时</string>
+
+    <string name="filter_title">按间隔筛选</string>
+    <string name="filter_switch">只看长间隔</string>
+    <string name="filter_hint_effective">时间线只显示不短于 %1$s的锁屏。设置里的「隐藏小于 30 分钟」也会参与，两者取较大值。</string>
+    <string name="filter_hint_none">当前显示全部记录。</string>
+    <string name="threshold_minutes">%1$d 分钟</string>
+    <string name="threshold_hours">%1$d 小时</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_hide_short">隐藏间隔小于 30 分钟的记录</string>
+    <string name="settings_hide_short_hint">作用于时间线视图，默认开启；关掉可看到所有零碎的锁屏。</string>
+    <string name="settings_hide_tags">隐藏每条记录右下角的标记</string>
+    <string name="settings_hide_tags_hint">开启后不显示「≥ 2 小时」「跨日」「推断」「未解锁」等右下角标记，默认关闭。</string>
+    <string name="settings_auto_update">启动时检查更新</string>
+    <string name="settings_auto_update_hint">关闭后不再自动检查更新，菜单里的「检查更新」仍可使用。</string>
+
+    <string name="timeline_summary_filtered">显示 %1$d / %2$d 段 · 已忽略短于 %3$s的间隔\n累计 %4$s · 长时段 %5$d 次</string>
+    <string name="timeline_empty_filtered">没有不短于 %1$s的锁屏记录</string>
+
+    <string name="language_title">语言</string>
+    <string name="language_system">跟随系统</string>
+
+    <string name="update_dialog_title">发现新版本 %1$s</string>
+    <string name="update_size">大小：%1$s</string>
+    <string name="update_now">更新</string>
+    <string name="update_later">稍后</string>
+    <string name="update_skip">跳过此版本</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_up_to_date">已是最新版本</string>
+    <string name="update_check_failed">检查更新失败</string>
+    <string name="update_downloading">正在下载更新…</string>
+    <string name="update_downloading_percent">正在下载更新… %1$d%%</string>
+    <string name="update_download_failed">下载失败</string>
+    <string name="update_verify_failed">更新包校验失败</string>
+    <string name="update_install_permission_title">需要允许安装更新</string>
+    <string name="update_install_permission_body">请在系统设置中允许本应用安装未知来源应用，然后返回继续安装更新。</string>
+    <string name="update_install_permission_settings">去设置</string>
+    <string name="update_install_failed">无法打开安装程序</string>
+
+    <string name="time_today">今天</string>
+    <string name="time_yesterday">昨天</string>
+    <string name="time_day_clock">%1$s %2$s</string>
+    <string name="date_month_day_pattern">M月d日</string>
+
+    <string name="dur_days_hours_compact">%1$d天%2$d时</string>
+    <string name="dur_days_compact">%1$d天</string>
+    <string name="dur_hours_minutes_compact">%1$d时%2$d分</string>
+    <string name="dur_hours_compact">%1$d时</string>
+    <string name="dur_minutes_seconds_compact">%1$d分%2$d秒</string>
+    <string name="dur_minutes_compact">%1$d分</string>
+    <string name="dur_seconds_compact">%1$d秒</string>
+    <string name="dur_days_hours">%1$d 天 %2$d 小时</string>
+    <string name="dur_days">%1$d 天</string>
+    <string name="dur_hours_minutes">%1$d 小时 %2$d 分</string>
+    <string name="dur_hours">%1$d 小时</string>
+    <string name="dur_minutes_seconds">%1$d 分 %2$d 秒</string>
+    <string name="dur_minutes">%1$d 分</string>
+    <string name="dur_seconds">%1$d 秒</string>
+</resources>

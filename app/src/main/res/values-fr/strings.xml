@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Journal de verrouillage</string>
+
+    <string name="permission_title">Autorisation d\'accès à l\'usage requise</string>
+    <string name="permission_body">Android enregistre les événements de verrouillage et de déverrouillage dans le journal d\'usage. Une fois l\'autorisation accordée, l\'application lit uniquement ces événements pour les afficher sur une chronologie. Les données restent sur cet appareil ; le réseau sert uniquement à vérifier les mises à jour sur GitHub Releases.</string>
+    <string name="permission_button">Autoriser</string>
+
+    <string name="label_locked">Verrouillé</string>
+    <string name="label_unlocked">Déverrouillé</string>
+    <string name="tag_ongoing">Verrouillé</string>
+    <string name="tag_cross_day">Changement de jour</string>
+    <string name="tag_inferred">Déduit</string>
+    <string name="duration_unknown">—</string>
+
+    <string name="footnote">Les données proviennent du journal d\'usage du système ; une copie locale est conservée pour revoir les jours précédents. Lecture seule ; le réseau sert uniquement à vérifier les mises à jour.</string>
+    <string name="footnote_inferred">Événements de verrouillage absents pour ce jour ; les intervalles sont déduits de l\'état de l\'écran.</string>
+    <string name="action_refresh">Actualiser</string>
+    <string name="action_about">À propos</string>
+    <string name="action_filter">Filtrer</string>
+    <string name="action_settings">Paramètres</string>
+    <string name="action_language">Langue</string>
+    <string name="action_check_update">Rechercher des mises à jour</string>
+
+    <string name="about_title">À propos</string>
+    <string name="about_body">Cette application lit le journal d\'usage d\'Android (UsageStats) et associe les événements de verrouillage (KEYGUARD_SHOWN) et de déverrouillage (KEYGUARD_HIDDEN) pour afficher quand l\'appareil a été verrouillé et déverrouillé.\n\n· Aucune donnée n\'est envoyée ; le réseau sert uniquement à vérifier les mises à jour sur GitHub Releases\n· Les périodes de verrouillage sont stockées localement dans l\'espace privé de l\'application, car le journal système ne conserve qu\'environ une journée\n· Seules l\'heure de verrouillage et celle de déverrouillage sont stockées, pendant 120 jours\n· Les mises à jour sont téléchargées depuis GitHub Releases et vérifiées par taille et SHA-256 avant installation\n· Aucun accès root ni service d\'accessibilité requis\n\nLa chronologie réunit les 7 derniers jours, du plus récent au plus ancien ; les verrouillages de plus de 2 heures sont mis en évidence.\n\nLes intervalles de moins de 30 minutes sont masqués par défaut ; utilisez l\'icône de filtre de la barre pour choisir de 5 minutes à 8 heures. Les deux options se règlent dans Paramètres.\n\nChemin d\'autorisation : Paramètres → Applications → Accès spéciaux → Accès à l\'usage → Journal de verrouillage → Autoriser.</string>
+
+    <string name="toast_read_failed">Échec de la lecture du journal système</string>
+
+    <string name="timeline_title">7 derniers jours</string>
+    <string name="timeline_range">%1$s — %2$s</string>
+    <string name="timeline_summary">%1$d verrouillages · %2$s au total · %3$d longues périodes</string>
+    <string name="timeline_summary_legend">Le fond clair indique les verrouillages de 2 heures ou plus (≥ 2 h)</string>
+    <string name="timeline_empty">Aucun verrouillage ces 7 derniers jours</string>
+    <string name="timeline_ongoing">En cours</string>
+    <string name="tag_long">≥ 2 h</string>
+
+    <string name="filter_title">Filtrer par intervalle</string>
+    <string name="filter_switch">Uniquement les longs intervalles</string>
+    <string name="filter_hint_effective">La chronologie n\'affiche que les verrouillages d\'au moins %1$s. « Masquer les intervalles de moins de 30 minutes » dans les paramètres s\'applique aussi ; la valeur la plus grande l\'emporte.</string>
+    <string name="filter_hint_none">Tous les enregistrements sont affichés.</string>
+    <string name="threshold_minutes">%1$d min</string>
+    <string name="threshold_hours">%1$d h</string>
+
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_hide_short">Masquer les intervalles de moins de 30 minutes</string>
+    <string name="settings_hide_short_hint">S\'applique à la chronologie, activé par défaut ; désactivez-le pour voir tous les courts verrouillages.</string>
+    <string name="settings_hide_tags">Masquer les étiquettes en bas à droite</string>
+    <string name="settings_hide_tags_hint">Masque les étiquettes « ≥ 2 h », « Changement de jour », « Déduit » et « Verrouillé » ; désactivé par défaut.</string>
+    <string name="settings_auto_update">Rechercher des mises à jour au démarrage</string>
+    <string name="settings_auto_update_hint">Désactivé, aucune recherche automatique n\'a lieu ; « Rechercher des mises à jour » dans le menu reste disponible.</string>
+
+    <string name="timeline_summary_filtered">Affichage %1$d / %2$d · intervalles de moins de %3$s masqués\nTotal %4$s · %5$d longues périodes</string>
+    <string name="timeline_empty_filtered">Aucun verrouillage d\'au moins %1$s</string>
+
+    <string name="language_title">Langue</string>
+    <string name="language_system">Suivre le système</string>
+
+    <string name="update_dialog_title">Mise à jour disponible : %1$s</string>
+    <string name="update_size">Taille : %1$s</string>
+    <string name="update_now">Mettre à jour</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_skip">Ignorer cette version</string>
+    <string name="update_checking">Recherche de mises à jour…</string>
+    <string name="update_up_to_date">Vous avez la dernière version</string>
+    <string name="update_check_failed">Échec de la recherche de mises à jour</string>
+    <string name="update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="update_downloading_percent">Téléchargement de la mise à jour… %1$d%%</string>
+    <string name="update_download_failed">Échec du téléchargement</string>
+    <string name="update_verify_failed">Échec de la vérification du paquet de mise à jour</string>
+    <string name="update_install_permission_title">Autoriser l\'installation des mises à jour</string>
+    <string name="update_install_permission_body">Autorisez cette application à installer des applications inconnues dans les paramètres système, puis revenez pour continuer l\'installation.</string>
+    <string name="update_install_permission_settings">Ouvrir les paramètres</string>
+    <string name="update_install_failed">Impossible d\'ouvrir l\'installateur</string>
+
+    <string name="time_today">Aujourd\'hui</string>
+    <string name="time_yesterday">Hier</string>
+    <string name="time_day_clock">%1$s %2$s</string>
+    <string name="date_month_day_pattern">d MMM</string>
+
+    <string name="dur_days_hours_compact">%1$dj %2$dh</string>
+    <string name="dur_days_compact">%1$dj</string>
+    <string name="dur_hours_minutes_compact">%1$dh %2$dmin</string>
+    <string name="dur_hours_compact">%1$dh</string>
+    <string name="dur_minutes_seconds_compact">%1$dmin %2$ds</string>
+    <string name="dur_minutes_compact">%1$dmin</string>
+    <string name="dur_seconds_compact">%1$ds</string>
+    <string name="dur_days_hours">%1$d j %2$d h</string>
+    <string name="dur_days">%1$d j</string>
+    <string name="dur_hours_minutes">%1$d h %2$d min</string>
+    <string name="dur_hours">%1$d h</string>
+    <string name="dur_minutes_seconds">%1$d min %2$d s</string>
+    <string name="dur_minutes">%1$d min</string>
+    <string name="dur_seconds">%1$d s</string>
+</resources>

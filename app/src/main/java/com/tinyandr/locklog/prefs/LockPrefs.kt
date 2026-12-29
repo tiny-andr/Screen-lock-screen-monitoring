@@ -30,6 +30,16 @@ class LockPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_HIDE_TAGS, false)
         set(value) = prefs.edit().putBoolean(KEY_HIDE_TAGS, value).apply()
 
+    /** Setting: check the static update feed when the app starts. On by default. */
+    var autoUpdateCheck: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_UPDATE_CHECK, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_UPDATE_CHECK, value).apply()
+
+    /** Version the user chose to skip; only this version is suppressed. */
+    var skippedVersion: String
+        get() = prefs.getString(KEY_SKIPPED_VERSION, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_SKIPPED_VERSION, value).apply()
+
     /** Effective "show only periods at least this long" threshold, 0 = show everything. */
     fun thresholdMs(): Long = maxOf(
         if (hideShort) HIDE_SHORT_MS else 0L,
@@ -55,5 +65,7 @@ class LockPrefs(context: Context) {
         private const val KEY_FILTER_MS = "filter_ms"
         private const val KEY_HIDE_SHORT = "hide_short"
         private const val KEY_HIDE_TAGS = "hide_tags"
+        private const val KEY_AUTO_UPDATE_CHECK = "auto_update_check"
+        private const val KEY_SKIPPED_VERSION = "skipped_version"
     }
 }

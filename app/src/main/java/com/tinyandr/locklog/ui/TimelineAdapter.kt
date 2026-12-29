@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.ceil
 import com.tinyandr.locklog.R
 import com.tinyandr.locklog.data.LockSession
 import com.tinyandr.locklog.data.RangeLog
@@ -21,12 +22,11 @@ class TimelineAdapter : ListAdapter<LockSession, TimelineAdapter.Holder>(DIFF) {
     private var hideTags: Boolean = false
 
     fun submit(sessions: List<LockSession>, now: Long, hideTags: Boolean) {
-        val tagsChanged = this.hideTags != hideTags
         this.now = now
         this.todayStart = Times.startOfDay(now)
         this.hideTags = hideTags
         submitList(sessions) {
-            if (tagsChanged) notifyItemRangeChanged(0, itemCount)
+            notifyItemRangeChanged(0, itemCount)
         }
     }
 
@@ -44,11 +44,20 @@ class TimelineAdapter : ListAdapter<LockSession, TimelineAdapter.Holder>(DIFF) {
             val duration = session.durationMs(now)
             val long = (duration ?: 0L) >= RangeLog.LONG_LOCK_MS
 
-            binding.tvUnlockTime.text = session.unlockedAt?.let { Times.dayClock(it, todayStart) }
+            val labelWidth = ceil(
+                maxOf(
+                    binding.tvUnlockLabel.paint.measureText(binding.tvUnlockLabel.text.toString()),
+                    binding.tvLockLabel.paint.measureText(binding.tvLockLabel.text.toString())
+                ).toDouble()
+            ).toInt() + 1
+            binding.tvUnlockLabel.width = labelWidth
+            binding.tvLockLabel.width = labelWidth
+
+            binding.tvUnlockTime.text = session.unlockedAt?.let { Times.dayClock(context, it, todayStart) }
                 ?: context.getString(R.string.timeline_ongoing)
             binding.tvUnlockTime.alpha = if (session.unlockedAt == null) 0.55f else 1f
-            binding.tvLockTime.text = Times.dayClock(session.lockedAt, todayStart)
-            binding.tvDuration.text = duration?.let { Times.duration(it) }
+            binding.tvLockTime.text = Times.dayClock(context, session.lockedAt, todayStart)
+            binding.tvDuration.text = duration?.let { Times.duration(context, it) }
                 ?: context.getString(R.string.duration_unknown)
 
             binding.alertFill.isVisible = long

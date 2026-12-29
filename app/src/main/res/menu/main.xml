@@ -9,10 +9,21 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/action_language"
+        android:icon="@drawable/ic_language"
+        android:title="@string/action_language"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/action_refresh"
         android:icon="@drawable/ic_refresh"
         android:title="@string/action_refresh"
         app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_check_update"
+        android:title="@string/action_check_update"
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_settings"

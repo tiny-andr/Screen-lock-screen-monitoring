@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Журнал блокировки</string>
+
+    <string name="permission_title">Нужен доступ к данным об использовании</string>
+    <string name="permission_body">Android записывает события блокировки и разблокировки в журнал использования. После разрешения приложение читает только эти события и показывает их на временной шкале. Данные остаются на устройстве; сеть используется только для проверки обновлений на GitHub Releases.</string>
+    <string name="permission_button">Разрешить</string>
+
+    <string name="label_locked">Блокировка</string>
+    <string name="label_unlocked">Разблокировка</string>
+    <string name="tag_ongoing">Заблокировано</string>
+    <string name="tag_cross_day">Через день</string>
+    <string name="tag_inferred">Вычислено</string>
+    <string name="duration_unknown">—</string>
+
+    <string name="footnote">Данные берутся из системного журнала использования; локальная копия сохраняется, чтобы были видны прошлые дни. Только чтение; сеть используется лишь для проверки обновлений.</string>
+    <string name="footnote_inferred">За этот день нет событий блокировки; интервалы вычислены по включению и выключению экрана.</string>
+    <string name="action_refresh">Обновить</string>
+    <string name="action_about">О программе</string>
+    <string name="action_filter">Фильтр</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_language">Язык</string>
+    <string name="action_check_update">Проверить обновления</string>
+
+    <string name="about_title">О программе</string>
+    <string name="about_body">Приложение читает журнал использования Android (UsageStats) и объединяет события блокировки (KEYGUARD_SHOWN) и разблокировки (KEYGUARD_HIDDEN) во временную шкалу того, когда устройство было заблокировано и разблокировано.\n\n· Данные не отправляются; сеть используется только для проверки обновлений на GitHub Releases\n· Периоды блокировки сохраняются локально в приватном хранилище приложения, так как системный журнал хранится около суток\n· Сохраняются только время блокировки и разблокировки, в течение 120 дней\n· Обновления скачиваются с GitHub Releases и перед установкой проверяются по размеру и SHA-256\n· Root и служба специальных возможностей не нужны\n\nШкала объединяет последние 7 дней, новые сверху; блокировки дольше 2 часов выделяются фоном.\n\nИнтервалы меньше 30 минут по умолчанию скрыты; значок фильтра на панели позволяет выбрать от 5 минут до 8 часов. Обе настройки можно изменить в Настройках.\n\nПуть разрешения: Настройки → Приложения → Особый доступ → Доступ к данным об использовании → Журнал блокировки → Разрешить.</string>
+
+    <string name="toast_read_failed">Не удалось прочитать системный журнал</string>
+
+    <string name="timeline_title">Последние 7 дней</string>
+    <string name="timeline_range">%1$s — %2$s</string>
+    <string name="timeline_summary">%1$d блокировок · всего %2$s · длинных %3$d</string>
+    <string name="timeline_summary_legend">Светлый фон отмечает блокировки от 2 часов (≥ 2 ч)</string>
+    <string name="timeline_empty">За последние 7 дней нет записей о блокировке</string>
+    <string name="timeline_ongoing">Идёт</string>
+    <string name="tag_long">≥ 2 ч</string>
+
+    <string name="filter_title">Фильтр по интервалу</string>
+    <string name="filter_switch">Только длинные интервалы</string>
+    <string name="filter_hint_effective">На шкале показываются только блокировки от %1$s. Настройка «Скрывать интервалы меньше 30 минут» тоже действует; выбирается большее значение.</string>
+    <string name="filter_hint_none">Показаны все записи.</string>
+    <string name="threshold_minutes">%1$d мин</string>
+    <string name="threshold_hours">%1$d ч</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_hide_short">Скрывать интервалы меньше 30 минут</string>
+    <string name="settings_hide_short_hint">Действует для временной шкалы, включено по умолчанию; отключите, чтобы видеть все короткие блокировки.</string>
+    <string name="settings_hide_tags">Скрывать метки в правом нижнем углу</string>
+    <string name="settings_hide_tags_hint">Скрывает метки «≥ 2 ч», «Через день», «Вычислено» и «Заблокировано»; по умолчанию выключено.</string>
+    <string name="settings_auto_update">Проверять обновления при запуске</string>
+    <string name="settings_auto_update_hint">Если выключено, автоматическая проверка не выполняется; пункт «Проверить обновления» в меню остаётся доступным.</string>
+
+    <string name="timeline_summary_filtered">Показано %1$d / %2$d · скрыты интервалы меньше %3$s\nВсего %4$s · длинных %5$d</string>
+    <string name="timeline_empty_filtered">Нет блокировок от %1$s</string>
+
+    <string name="language_title">Язык</string>
+    <string name="language_system">Как в системе</string>
+
+    <string name="update_dialog_title">Доступно обновление: %1$s</string>
+    <string name="update_size">Размер: %1$s</string>
+    <string name="update_now">Обновить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_skip">Пропустить эту версию</string>
+    <string name="update_checking">Проверка обновлений…</string>
+    <string name="update_up_to_date">У вас последняя версия</string>
+    <string name="update_check_failed">Не удалось проверить обновления</string>
+    <string name="update_downloading">Загрузка обновления…</string>
+    <string name="update_downloading_percent">Загрузка обновления… %1$d%%</string>
+    <string name="update_download_failed">Ошибка загрузки</string>
+    <string name="update_verify_failed">Не удалось проверить пакет обновления</string>
+    <string name="update_install_permission_title">Разрешите установку обновлений</string>
+    <string name="update_install_permission_body">Разрешите этому приложению устанавливать неизвестные приложения в настройках системы, затем вернитесь, чтобы продолжить установку.</string>
+    <string name="update_install_permission_settings">Открыть настройки</string>
+    <string name="update_install_failed">Не удалось открыть установщик</string>
+
+    <string name="time_today">Сегодня</string>
+    <string name="time_yesterday">Вчера</string>
+    <string name="time_day_clock">%1$s %2$s</string>
+    <string name="date_month_day_pattern">d MMM</string>
+
+    <string name="dur_days_hours_compact">%1$d д %2$d ч</string>
+    <string name="dur_days_compact">%1$d д</string>
+    <string name="dur_hours_minutes_compact">%1$d ч %2$d мин</string>
+    <string name="dur_hours_compact">%1$d ч</string>
+    <string name="dur_minutes_seconds_compact">%1$d мин %2$d с</string>
+    <string name="dur_minutes_compact">%1$d мин</string>
+    <string name="dur_seconds_compact">%1$d с</string>
+    <string name="dur_days_hours">%1$d д %2$d ч</string>
+    <string name="dur_days">%1$d д</string>
+    <string name="dur_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="dur_hours">%1$d ч</string>
+    <string name="dur_minutes_seconds">%1$d мин %2$d с</string>
+    <string name="dur_minutes">%1$d мин</string>
+    <string name="dur_seconds">%1$d с</string>
+</resources>

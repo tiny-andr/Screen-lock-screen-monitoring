@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Registro de bloqueo</string>
+
+    <string name="permission_title">Se necesita acceso de uso</string>
+    <string name="permission_body">Android registra los eventos de bloqueo y desbloqueo en el registro de uso. Tras concederlo, esta app solo lee esos eventos para mostrarlos en una línea de tiempo. Los datos permanecen en este dispositivo; la red solo se usa para buscar actualizaciones en GitHub Releases.</string>
+    <string name="permission_button">Conceder acceso</string>
+
+    <string name="label_locked">Bloqueado</string>
+    <string name="label_unlocked">Desbloqueado</string>
+    <string name="tag_ongoing">Bloqueado</string>
+    <string name="tag_cross_day">Cambio de día</string>
+    <string name="tag_inferred">Inferido</string>
+    <string name="duration_unknown">—</string>
+
+    <string name="footnote">Los datos provienen del registro de uso del sistema; se guarda una copia local para ver días anteriores. Solo lectura; la red se usa únicamente para comprobar actualizaciones.</string>
+    <string name="footnote_inferred">Faltan eventos de bloqueo de este día; los intervalos se infieren de los eventos de pantalla.</string>
+    <string name="action_refresh">Actualizar</string>
+    <string name="action_about">Acerca de</string>
+    <string name="action_filter">Filtrar</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_language">Idioma</string>
+    <string name="action_check_update">Buscar actualizaciones</string>
+
+    <string name="about_title">Acerca de</string>
+    <string name="about_body">Esta app lee el registro de uso de Android (UsageStats) y empareja los eventos de bloqueo (KEYGUARD_SHOWN) y desbloqueo (KEYGUARD_HIDDEN) para mostrar cuándo se bloqueó y desbloqueó el dispositivo.\n\n· No se envían datos; la red solo se usa para buscar actualizaciones en GitHub Releases\n· Los periodos de bloqueo se guardan en el almacenamiento privado de la app, porque el registro del sistema solo conserva aproximadamente un día\n· Solo se guardan la hora de bloqueo y la de desbloqueo, durante 120 días\n· Las actualizaciones se descargan de GitHub Releases y se verifican por tamaño y SHA-256 antes de instalarse\n· No requiere root ni servicio de accesibilidad\n\nLa línea de tiempo une los últimos 7 días, lo más reciente arriba; los bloqueos de más de 2 horas se resaltan.\n\nLos intervalos menores de 30 minutos se ocultan por defecto; usa el icono de filtro de la barra para elegir de 5 minutos a 8 horas. Ambas opciones se pueden cambiar en Ajustes.\n\nRuta de permiso: Ajustes → Aplicaciones → Acceso especial → Acceso al uso → Registro de bloqueo → Permitir.</string>
+
+    <string name="toast_read_failed">No se pudo leer el registro del sistema</string>
+
+    <string name="timeline_title">Últimos 7 días</string>
+    <string name="timeline_range">%1$s — %2$s</string>
+    <string name="timeline_summary">%1$d bloqueos · %2$s en total · %3$d periodos largos</string>
+    <string name="timeline_summary_legend">El fondo claro marca bloqueos de 2 horas o más (≥ 2 h)</string>
+    <string name="timeline_empty">No hay registros de bloqueo en los últimos 7 días</string>
+    <string name="timeline_ongoing">En curso</string>
+    <string name="tag_long">≥ 2 h</string>
+
+    <string name="filter_title">Filtrar por intervalo</string>
+    <string name="filter_switch">Solo intervalos largos</string>
+    <string name="filter_hint_effective">La línea de tiempo solo muestra bloqueos de al menos %1$s. \"Ocultar intervalos menores de 30 minutos\" en Ajustes también se aplica; prevalece el valor mayor.</string>
+    <string name="filter_hint_none">Mostrando todos los registros.</string>
+    <string name="threshold_minutes">%1$d min</string>
+    <string name="threshold_hours">%1$d h</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_hide_short">Ocultar intervalos menores de 30 minutos</string>
+    <string name="settings_hide_short_hint">Se aplica a la línea de tiempo, activado por defecto; desactívalo para ver todos los bloqueos cortos.</string>
+    <string name="settings_hide_tags">Ocultar las etiquetas de la esquina inferior derecha</string>
+    <string name="settings_hide_tags_hint">Oculta etiquetas como \"≥ 2 h\", \"Cambio de día\", \"Inferido\" y \"Bloqueado\"; desactivado por defecto.</string>
+    <string name="settings_auto_update">Buscar actualizaciones al iniciar</string>
+    <string name="settings_auto_update_hint">Si se desactiva, no se buscarán actualizaciones automáticamente; \"Buscar actualizaciones\" en el menú sigue disponible.</string>
+
+    <string name="timeline_summary_filtered">Mostrando %1$d / %2$d · intervalos menores de %3$s ocultos\nTotal %4$s · %5$d periodos largos</string>
+    <string name="timeline_empty_filtered">No hay bloqueos de al menos %1$s</string>
+
+    <string name="language_title">Idioma</string>
+    <string name="language_system">Seguir el sistema</string>
+
+    <string name="update_dialog_title">Actualización disponible: %1$s</string>
+    <string name="update_size">Tamaño: %1$s</string>
+    <string name="update_now">Actualizar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_skip">Omitir esta versión</string>
+    <string name="update_checking">Buscando actualizaciones…</string>
+    <string name="update_up_to_date">Ya tienes la última versión</string>
+    <string name="update_check_failed">Error al buscar actualizaciones</string>
+    <string name="update_downloading">Descargando actualización…</string>
+    <string name="update_downloading_percent">Descargando actualización… %1$d%%</string>
+    <string name="update_download_failed">Error de descarga</string>
+    <string name="update_verify_failed">Error al verificar el paquete de actualización</string>
+    <string name="update_install_permission_title">Permitir instalar actualizaciones</string>
+    <string name="update_install_permission_body">Permite que esta app instale apps desconocidas en los ajustes del sistema y vuelve para continuar con la instalación.</string>
+    <string name="update_install_permission_settings">Abrir ajustes</string>
+    <string name="update_install_failed">No se pudo abrir el instalador</string>
+
+    <string name="time_today">Hoy</string>
+    <string name="time_yesterday">Ayer</string>
+    <string name="time_day_clock">%1$s %2$s</string>
+    <string name="date_month_day_pattern">d MMM</string>
+
+    <string name="dur_days_hours_compact">%1$dd %2$dh</string>
+    <string name="dur_days_compact">%1$dd</string>
+    <string name="dur_hours_minutes_compact">%1$dh %2$dm</string>
+    <string name="dur_hours_compact">%1$dh</string>
+    <string name="dur_minutes_seconds_compact">%1$dmin %2$ds</string>
+    <string name="dur_minutes_compact">%1$dmin</string>
+    <string name="dur_seconds_compact">%1$ds</string>
+    <string name="dur_days_hours">%1$d d %2$d h</string>
+    <string name="dur_days">%1$d d</string>
+    <string name="dur_hours_minutes">%1$d h %2$d min</string>
+    <string name="dur_hours">%1$d h</string>
+    <string name="dur_minutes_seconds">%1$d min %2$d s</string>
+    <string name="dur_minutes">%1$d min</string>
+    <string name="dur_seconds">%1$d s</string>
+</resources>

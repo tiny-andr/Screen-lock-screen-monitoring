@@ -1,55 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">锁屏记录</string>
+    <string name="app_name">Screen Lock Log</string>
 
-    <string name="permission_title">需要「使用情况访问权限」</string>
-    <string name="permission_body">系统把锁屏、解锁事件记录在使用情况日志里。授权后本应用只读取这些事件，用于按时间线展示；不联网，不写任何文件。</string>
-    <string name="permission_button">去授权</string>
+    <string name="permission_title">Usage access permission required</string>
+    <string name="permission_body">Android records lock and unlock events in the usage log. Once granted, this app only reads those events to show them on a timeline. Data stays on this device; network access is used only to check GitHub Releases for updates.</string>
+    <string name="permission_button">Grant access</string>
 
-
-    <string name="label_locked">锁定</string>
-    <string name="label_unlocked">解锁</string>
-    <string name="tag_ongoing">未解锁</string>
-    <string name="tag_cross_day">跨日</string>
-    <string name="tag_inferred">推断</string>
+    <string name="label_locked">Locked</string>
+    <string name="label_unlocked">Unlocked</string>
+    <string name="tag_ongoing">Locked</string>
+    <string name="tag_cross_day">Cross-day</string>
+    <string name="tag_inferred">Inferred</string>
     <string name="duration_unknown">—</string>
 
+    <string name="footnote">Data comes from the system usage log; a local copy is kept so older days stay visible. Read-only; network access is used only for update checks.</string>
+    <string name="footnote_inferred">Keyguard events are missing for this day; intervals are inferred from screen on/off events.</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_about">About</string>
+    <string name="action_filter">Filter</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_language">Language</string>
+    <string name="action_check_update">Check for updates</string>
 
-    <string name="footnote">数据来自系统「使用情况」日志；读到后会在本机保存一份，更早的日期也能回看。只读，不联网。</string>
-    <string name="footnote_inferred">本日缺少锁屏事件，列表中按屏幕开关状态推断。</string>
-    <string name="action_refresh">刷新</string>
-    <string name="action_about">说明</string>
+    <string name="about_title">About</string>
+    <string name="about_body">This app reads Android\'s usage log (UsageStats) and pairs lock (KEYGUARD_SHOWN) and unlock (KEYGUARD_HIDDEN) events into a timeline of when the device was locked and unlocked.\n\n· No data is uploaded; network access is used only to check GitHub Releases for updates\n· Lock sessions are stored locally in private app storage because the system log only keeps about a day\n· Only lock time and unlock time are stored, kept for 120 days\n· No root and no accessibility service required\n\nTimeline joins the last 7 days into one flow, newest first; lock periods over 2 hours are highlighted.\n\nIntervals shorter than 30 minutes are hidden by default; use the filter icon in the toolbar for 5 minutes to 8 hours, and both options can be changed in Settings.\n\nGrant path: Settings → Apps → Special app access → Usage access → Screen Lock Log → Allow.</string>
 
-    <string name="about_title">关于</string>
-    <string name="about_body">本应用读取 Android 系统的使用情况日志（UsageStats），只取锁屏（KEYGUARD_SHOWN）与解锁（KEYGUARD_HIDDEN）事件，按时间顺序整理成「何时锁定、何时解锁」的列表。\n\n· 不申请联网权限，不向外发送任何数据\n· 读到的锁屏时间段保存一份在本机（应用私有目录），因为系统日志只保留约一天\n· 保存的内容只有「锁定时间、解锁时间」两项，保留 120 天\n· 不需要 Root，不需要无障碍服务\n\n时间线把最近 7 天连成一条流水，最新在最上面，超过 2 小时的锁屏用浅色底标出。\n\n默认隐藏小于 30 分钟的间隔，也可以从工具栏漏斗按 5 分钟 ~ 8 小时筛选；两者在设置里都能改。\n\n授权路径：设置 → 应用 → 特殊应用权限 → 使用情况访问权限 → 锁屏记录 → 允许。</string>
+    <string name="toast_read_failed">Failed to read the system log</string>
 
-    <string name="toast_read_failed">读取系统日志失败</string>
-
-
-    <string name="timeline_title">最近 7 天</string>
+    <string name="timeline_title">Last 7 days</string>
     <string name="timeline_range">%1$s — %2$s</string>
-    <string name="timeline_summary">%1$d 次锁定 · 累计 %2$s · 长时段 %3$d 次</string>
-    <string name="timeline_summary_legend">浅色底为超过 2 小时的锁屏（≥ 2 小时），可按时间推测作息</string>
-    <string name="timeline_empty">最近 7 天没有锁屏记录</string>
-    <string name="timeline_ongoing">进行中</string>
-    <string name="tag_long">≥ 2 小时</string>
+    <string name="timeline_summary">%1$d lock events · %2$s total · %3$d long periods</string>
+    <string name="timeline_summary_legend">Light background marks lock periods of 2 hours or more (≥ 2 h)</string>
+    <string name="timeline_empty">No lock records in the last 7 days</string>
+    <string name="timeline_ongoing">Ongoing</string>
+    <string name="tag_long">≥ 2 h</string>
 
-    <string name="action_filter">筛选</string>
-    <string name="action_settings">设置</string>
+    <string name="filter_title">Filter by interval</string>
+    <string name="filter_switch">Only long intervals</string>
+    <string name="filter_hint_effective">The timeline only shows lock periods of at least %1$s. \"Hide intervals under 30 minutes\" in Settings also applies; the larger value wins.</string>
+    <string name="filter_hint_none">Showing all records.</string>
+    <string name="threshold_minutes">%1$d min</string>
+    <string name="threshold_hours">%1$d h</string>
 
-    <string name="filter_title">按间隔筛选</string>
-    <string name="filter_switch">只看长间隔</string>
-    <string name="filter_hint_effective">时间线只显示不短于 %1$s的锁屏。设置里的「隐藏小于 30 分钟」也会参与，两者取较大值。</string>
-    <string name="filter_hint_none">当前显示全部记录。</string>
-    <string name="threshold_minutes">%1$d 分钟</string>
-    <string name="threshold_hours">%1$d 小时</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_hide_short">Hide intervals shorter than 30 minutes</string>
+    <string name="settings_hide_short_hint">Applies to the timeline view, on by default; turn it off to see every short lock.</string>
+    <string name="settings_hide_tags">Hide the tags at the bottom right of each record</string>
+    <string name="settings_hide_tags_hint">Hides tags such as \"≥ 2 h\", \"Cross-day\", \"Inferred\" and \"Locked\", off by default.</string>
+    <string name="settings_auto_update">Check for updates on startup</string>
+    <string name="settings_auto_update_hint">When off, no automatic update checks are made; \"Check for updates\" in the menu still works.</string>
 
-    <string name="settings_title">设置</string>
-    <string name="settings_hide_short">隐藏间隔小于 30 分钟的记录</string>
-    <string name="settings_hide_short_hint">作用于时间线视图，默认开启；关掉可看到所有零碎的锁屏。</string>
-    <string name="settings_hide_tags">隐藏每条记录右下角的标记</string>
-    <string name="settings_hide_tags_hint">开启后不显示「≥ 2 小时」「跨日」「推断」「未解锁」等右下角标记，默认关闭。</string>
+    <string name="timeline_summary_filtered">Showing %1$d / %2$d · intervals shorter than %3$s hidden\nTotal %4$s · %5$d long periods</string>
+    <string name="timeline_empty_filtered">No lock records of at least %1$s</string>
 
-    <string name="timeline_summary_filtered">显示 %1$d / %2$d 段 · 已忽略短于 %3$s的间隔\n累计 %4$s · 长时段 %5$d 次</string>
-    <string name="timeline_empty_filtered">没有不短于 %1$s的锁屏记录</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">Follow system</string>
+    <string-array name="language_names">
+        <item>English</item>
+        <item>简体中文</item>
+        <item>Español</item>
+        <item>Français</item>
+        <item>Deutsch</item>
+        <item>日本語</item>
+        <item>Português (Brasil)</item>
+        <item>Русский</item>
+    </string-array>
+
+    <string name="update_dialog_title">Update available: %1$s</string>
+    <string name="update_size">Size: %1$s</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip this version</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You are on the latest version</string>
+    <string name="update_check_failed">Update check failed</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_downloading_percent">Downloading update… %1$d%%</string>
+    <string name="update_download_failed">Download failed</string>
+    <string name="update_verify_failed">Update package verification failed</string>
+    <string name="update_install_permission_title">Allow installing updates</string>
+    <string name="update_install_permission_body">Allow this app to install unknown apps in system settings, then return to continue installing the update.</string>
+    <string name="update_install_permission_settings">Open settings</string>
+    <string name="update_install_failed">Could not open the installer</string>
+
+    <string name="time_today">Today</string>
+    <string name="time_yesterday">Yesterday</string>
+    <string name="time_day_clock">%1$s %2$s</string>
+    <string name="date_month_day_pattern">MMM d</string>
+
+    <string name="dur_days_hours_compact">%1$dd %2$dh</string>
+    <string name="dur_days_compact">%1$dd</string>
+    <string name="dur_hours_minutes_compact">%1$dh %2$dm</string>
+    <string name="dur_hours_compact">%1$dh</string>
+    <string name="dur_minutes_seconds_compact">%1$dm %2$ds</string>
+    <string name="dur_minutes_compact">%1$dm</string>
+    <string name="dur_seconds_compact">%1$ds</string>
+    <string name="dur_days_hours">%1$d d %2$d h</string>
+    <string name="dur_days">%1$d d</string>
+    <string name="dur_hours_minutes">%1$d h %2$d min</string>
+    <string name="dur_hours">%1$d h</string>
+    <string name="dur_minutes_seconds">%1$d min %2$d s</string>
+    <string name="dur_minutes">%1$d min</string>
+    <string name="dur_seconds">%1$d s</string>
 </resources>

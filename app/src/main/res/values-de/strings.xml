@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sperrprotokoll</string>
+
+    <string name="permission_title">Zugriff auf Nutzungsdaten erforderlich</string>
+    <string name="permission_body">Android zeichnet Sperr- und Entsperrereignisse im Nutzungsprotokoll auf. Nach der Freigabe liest diese App nur diese Ereignisse, um sie als Zeitleiste anzuzeigen. Daten bleiben auf diesem Gerät; das Netzwerk wird nur für Update-Prüfungen auf GitHub Releases verwendet.</string>
+    <string name="permission_button">Zugriff erlauben</string>
+
+    <string name="label_locked">Gesperrt</string>
+    <string name="label_unlocked">Entsperrt</string>
+    <string name="tag_ongoing">Gesperrt</string>
+    <string name="tag_cross_day">Tageswechsel</string>
+    <string name="tag_inferred">Abgeleitet</string>
+    <string name="duration_unknown">—</string>
+
+    <string name="footnote">Daten stammen aus dem System-Nutzungsprotokoll; eine lokale Kopie bleibt erhalten, damit ältere Tage sichtbar sind. Nur Lesen; das Netzwerk wird nur für Update-Prüfungen verwendet.</string>
+    <string name="footnote_inferred">Für diesen Tag fehlen Sperrereignisse; Intervalle werden aus dem Bildschirmstatus abgeleitet.</string>
+    <string name="action_refresh">Aktualisieren</string>
+    <string name="action_about">Über</string>
+    <string name="action_filter">Filtern</string>
+    <string name="action_settings">Einstellungen</string>
+    <string name="action_language">Sprache</string>
+    <string name="action_check_update">Nach Updates suchen</string>
+
+    <string name="about_title">Über</string>
+    <string name="about_body">Diese App liest das Android-Nutzungsprotokoll (UsageStats) und paart Sperr- (KEYGUARD_SHOWN) und Entsperrereignisse (KEYGUARD_HIDDEN) zu einer Zeitleiste, wann das Gerät gesperrt und entsperrt wurde.\n\n· Es werden keine Daten hochgeladen; das Netzwerk wird nur für Update-Prüfungen auf GitHub Releases verwendet\n· Sperrzeiten werden lokal im privaten App-Speicher abgelegt, da das Systemprotokoll nur etwa einen Tag reicht\n· Gespeichert werden nur Sperrzeit und Entsperrzeit, 120 Tage lang\n· Updates werden von GitHub Releases geladen und vor der Installation per Größe und SHA-256 geprüft\n· Kein Root und kein Bedienungshilfen-Dienst erforderlich\n\nDie Zeitleiste verbindet die letzten 7 Tage, neueste zuerst; Sperrzeiten über 2 Stunden werden hervorgehoben.\n\nIntervalle unter 30 Minuten werden standardmäßig ausgeblendet; über das Filter-Symbol in der Leiste sind 5 Minuten bis 8 Stunden wählbar. Beide Optionen lassen sich in den Einstellungen ändern.\n\nBerechtigungspfad: Einstellungen → Apps → Spezieller App-Zugriff → Nutzungsdaten → Sperrprotokoll → Zulassen.</string>
+
+    <string name="toast_read_failed">Systemprotokoll konnte nicht gelesen werden</string>
+
+    <string name="timeline_title">Letzte 7 Tage</string>
+    <string name="timeline_range">%1$s — %2$s</string>
+    <string name="timeline_summary">%1$d Sperren · %2$s gesamt · %3$d lange Zeiträume</string>
+    <string name="timeline_summary_legend">Helle Hintergründe markieren Sperrzeiten ab 2 Stunden (≥ 2 Std.)</string>
+    <string name="timeline_empty">Keine Sperraufzeichnungen in den letzten 7 Tagen</string>
+    <string name="timeline_ongoing">Läuft</string>
+    <string name="tag_long">≥ 2 Std.</string>
+
+    <string name="filter_title">Nach Intervall filtern</string>
+    <string name="filter_switch">Nur lange Intervalle</string>
+    <string name="filter_hint_effective">Die Zeitleiste zeigt nur Sperrzeiten ab %1$s. „Intervalle unter 30 Minuten ausblenden“ in den Einstellungen gilt ebenfalls; der größere Wert zählt.</string>
+    <string name="filter_hint_none">Alle Einträge werden angezeigt.</string>
+    <string name="threshold_minutes">%1$d Min.</string>
+    <string name="threshold_hours">%1$d Std.</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_hide_short">Intervalle unter 30 Minuten ausblenden</string>
+    <string name="settings_hide_short_hint">Gilt für die Zeitleiste, standardmäßig aktiv; deaktivieren, um alle kurzen Sperren zu sehen.</string>
+    <string name="settings_hide_tags">Markierungen unten rechts ausblenden</string>
+    <string name="settings_hide_tags_hint">Blendet Markierungen wie „≥ 2 Std.“, „Tageswechsel“, „Abgeleitet“ und „Gesperrt“ aus; standardmäßig aus.</string>
+    <string name="settings_auto_update">Beim Start nach Updates suchen</string>
+    <string name="settings_auto_update_hint">Wenn deaktiviert, wird nicht automatisch gesucht; „Nach Updates suchen“ im Menü bleibt verfügbar.</string>
+
+    <string name="timeline_summary_filtered">Angezeigt: %1$d / %2$d · Intervalle unter %3$s ausgeblendet\nGesamt %4$s · %5$d lange Zeiträume</string>
+    <string name="timeline_empty_filtered">Keine Sperrzeiten ab %1$s</string>
+
+    <string name="language_title">Sprache</string>
+    <string name="language_system">Systemsprache folgen</string>
+
+    <string name="update_dialog_title">Update verfügbar: %1$s</string>
+    <string name="update_size">Größe: %1$s</string>
+    <string name="update_now">Aktualisieren</string>
+    <string name="update_later">Später</string>
+    <string name="update_skip">Diese Version überspringen</string>
+    <string name="update_checking">Suche nach Updates…</string>
+    <string name="update_up_to_date">Sie haben die neueste Version</string>
+    <string name="update_check_failed">Update-Suche fehlgeschlagen</string>
+    <string name="update_downloading">Update wird heruntergeladen…</string>
+    <string name="update_downloading_percent">Update wird heruntergeladen… %1$d%%</string>
+    <string name="update_download_failed">Download fehlgeschlagen</string>
+    <string name="update_verify_failed">Überprüfung des Update-Pakets fehlgeschlagen</string>
+    <string name="update_install_permission_title">Installation von Updates erlauben</string>
+    <string name="update_install_permission_body">Erlauben Sie dieser App in den Systemeinstellungen, unbekannte Apps zu installieren, und kehren Sie dann zurück, um das Update zu installieren.</string>
+    <string name="update_install_permission_settings">Einstellungen öffnen</string>
+    <string name="update_install_failed">Installer konnte nicht geöffnet werden</string>
+
+    <string name="time_today">Heute</string>
+    <string name="time_yesterday">Gestern</string>
+    <string name="time_day_clock">%1$s %2$s</string>
+    <string name="date_month_day_pattern">d. MMM</string>
+
+    <string name="dur_days_hours_compact">%1$dT %2$dStd</string>
+    <string name="dur_days_compact">%1$dT</string>
+    <string name="dur_hours_minutes_compact">%1$dStd %2$dMin</string>
+    <string name="dur_hours_compact">%1$dStd</string>
+    <string name="dur_minutes_seconds_compact">%1$dMin %2$dSek</string>
+    <string name="dur_minutes_compact">%1$dMin</string>
+    <string name="dur_seconds_compact">%1$dSek</string>
+    <string name="dur_days_hours">%1$d T %2$d Std.</string>
+    <string name="dur_days">%1$d T</string>
+    <string name="dur_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="dur_hours">%1$d Std.</string>
+    <string name="dur_minutes_seconds">%1$d Min. %2$d Sek.</string>
+    <string name="dur_minutes">%1$d Min.</string>
+    <string name="dur_seconds">%1$d Sek.</string>
+</resources>

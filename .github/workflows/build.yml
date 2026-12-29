@@ -23,16 +23,35 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon --stacktrace
 
-      - name: Report APK size
-        run: ls -l app/build/outputs/apk/debug/
+      - name: Resolve APK
+        id: apk
+        run: |
+          apk=$(ls app/build/outputs/apk/release/ScreenLockMonitor-v*-android-universal.apk | head -n 1)
+          echo "path=$apk" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$apk")" >> "$GITHUB_OUTPUT"
+          ls -l "$apk"
+
+      - name: Generate static update manifest
+        run: |
+          python3 scripts/make_manifest.py \
+            --apk "${{ steps.apk.outputs.path }}" \
+            --output build/latest.json
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload update manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: latest.json
+          path: build/latest.json
           if-no-files-found: error
           retention-days: 14

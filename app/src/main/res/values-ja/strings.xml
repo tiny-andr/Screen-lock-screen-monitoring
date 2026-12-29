@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ロック履歴</string>
+
+    <string name="permission_title">「使用状況へのアクセス」が必要です</string>
+    <string name="permission_body">Android はロック・解除イベントを使用状況ログに記録します。許可すると、本アプリはそのイベントのみを読み取りタイムラインに表示します。データは端末内にのみ保存され、通信は GitHub Releases の更新確認にのみ使用します。</string>
+    <string name="permission_button">許可する</string>
+
+    <string name="label_locked">ロック</string>
+    <string name="label_unlocked">解除</string>
+    <string name="tag_ongoing">ロック中</string>
+    <string name="tag_cross_day">日付またぎ</string>
+    <string name="tag_inferred">推定</string>
+    <string name="duration_unknown">—</string>
+
+    <string name="footnote">データはシステムの「使用状況」ログに基づきます。古い日付も見られるよう端末内にコピーを保存します。読み取り専用で、通信は更新確認にのみ使用します。</string>
+    <string name="footnote_inferred">この日はキーガードイベントがないため、画面のオン・オフから推定しています。</string>
+    <string name="action_refresh">更新</string>
+    <string name="action_about">このアプリについて</string>
+    <string name="action_filter">フィルター</string>
+    <string name="action_settings">設定</string>
+    <string name="action_language">言語</string>
+    <string name="action_check_update">更新を確認</string>
+
+    <string name="about_title">このアプリについて</string>
+    <string name="about_body">本アプリは Android の使用状況ログ（UsageStats）を読み、ロック（KEYGUARD_SHOWN）と解除（KEYGUARD_HIDDEN）のイベントを組み合わせて、いつロック・解除されたかを一覧表示します。\n\n· データの送信は行いません。通信は GitHub Releases の更新確認にのみ使用します\n· システムログは約 1 日分しか残らないため、ロック区間はアプリ専用ストレージにローカル保存します\n· 保存するのはロック時刻と解除時刻のみで、120 日間保持します\n· 更新は GitHub Releases からダウンロードし、インストール前にサイズと SHA-256 を検証します\n· root やユーザー補助サービスは不要です\n\nタイムラインは直近 7 日間を新しい順に並べ、2 時間以上のロックを薄い背景で強調します。\n\n30 分未満の間隔は既定で非表示です。ツールバーのフィルターアイコンから 5 分〜8 時間を選べ、どちらも設定で変更できます。\n\n許可手順：設定 → アプリ → 特別なアプリアクセス → 使用状況へのアクセス → ロック履歴 → 許可。</string>
+
+    <string name="toast_read_failed">システムログの読み取りに失敗しました</string>
+
+    <string name="timeline_title">過去 7 日間</string>
+    <string name="timeline_range">%1$s — %2$s</string>
+    <string name="timeline_summary">%1$d 回ロック · 合計 %2$s · 長時間 %3$d 回</string>
+    <string name="timeline_summary_legend">薄い背景は 2 時間以上のロック（≥ 2 時間）を示します</string>
+    <string name="timeline_empty">過去 7 日間にロック記録はありません</string>
+    <string name="timeline_ongoing">進行中</string>
+    <string name="tag_long">≥ 2 時間</string>
+
+    <string name="filter_title">間隔で絞り込み</string>
+    <string name="filter_switch">長い間隔のみ</string>
+    <string name="filter_hint_effective">タイムラインには %1$s以上のロックのみ表示されます。設定の「30 分未満の間隔を隠す」も適用され、大きい値が優先されます。</string>
+    <string name="filter_hint_none">すべての記録を表示しています。</string>
+    <string name="threshold_minutes">%1$d 分</string>
+    <string name="threshold_hours">%1$d 時間</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_hide_short">30 分未満の間隔を隠す</string>
+    <string name="settings_hide_short_hint">タイムラインに適用、既定はオン。オフにすると短いロックもすべて表示されます。</string>
+    <string name="settings_hide_tags">各記録の右下のタグを隠す</string>
+    <string name="settings_hide_tags_hint">「≥ 2 時間」「日付またぎ」「推定」「ロック中」などのタグを隠します。既定はオフです。</string>
+    <string name="settings_auto_update">起動時に更新を確認</string>
+    <string name="settings_auto_update_hint">オフにすると自動確認を行いません。メニューの「更新を確認」は引き続き使えます。</string>
+
+    <string name="timeline_summary_filtered">%1$d / %2$d 件を表示 · %3$s未満の間隔を除外\n合計 %4$s · 長時間 %5$d 回</string>
+    <string name="timeline_empty_filtered">%1$s以上のロック記録はありません</string>
+
+    <string name="language_title">言語</string>
+    <string name="language_system">システムに従う</string>
+
+    <string name="update_dialog_title">更新があります：%1$s</string>
+    <string name="update_size">サイズ：%1$s</string>
+    <string name="update_now">更新</string>
+    <string name="update_later">後で</string>
+    <string name="update_skip">このバージョンをスキップ</string>
+    <string name="update_checking">更新を確認しています…</string>
+    <string name="update_up_to_date">最新バージョンです</string>
+    <string name="update_check_failed">更新の確認に失敗しました</string>
+    <string name="update_downloading">更新をダウンロード中…</string>
+    <string name="update_downloading_percent">更新をダウンロード中… %1$d%%</string>
+    <string name="update_download_failed">ダウンロードに失敗しました</string>
+    <string name="update_verify_failed">更新パッケージの検証に失敗しました</string>
+    <string name="update_install_permission_title">更新のインストールを許可</string>
+    <string name="update_install_permission_body">システム設定でこのアプリに不明なアプリのインストールを許可し、戻って更新のインストールを続けてください。</string>
+    <string name="update_install_permission_settings">設定を開く</string>
+    <string name="update_install_failed">インストーラーを開けませんでした</string>
+
+    <string name="time_today">今日</string>
+    <string name="time_yesterday">昨日</string>
+    <string name="time_day_clock">%1$s %2$s</string>
+    <string name="date_month_day_pattern">M月d日</string>
+
+    <string name="dur_days_hours_compact">%1$d日%2$d時間</string>
+    <string name="dur_days_compact">%1$d日</string>
+    <string name="dur_hours_minutes_compact">%1$d時間%2$d分</string>
+    <string name="dur_hours_compact">%1$d時間</string>
+    <string name="dur_minutes_seconds_compact">%1$d分%2$d秒</string>
+    <string name="dur_minutes_compact">%1$d分</string>
+    <string name="dur_seconds_compact">%1$d秒</string>
+    <string name="dur_days_hours">%1$d 日 %2$d 時間</string>
+    <string name="dur_days">%1$d 日</string>
+    <string name="dur_hours_minutes">%1$d 時間 %2$d 分</string>
+    <string name="dur_hours">%1$d 時間</string>
+    <string name="dur_minutes_seconds">%1$d 分 %2$d 秒</string>
+    <string name="dur_minutes">%1$d 分</string>
+    <string name="dur_seconds">%1$d 秒</string>
+</resources>
